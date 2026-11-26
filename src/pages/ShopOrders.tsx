@@ -5,8 +5,10 @@ import UserLayout from '@/components/UserLayout';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from 'sonner';
+import { Link } from 'react-router-dom';
+import { activationLabels, useActivationHistory } from '@/hooks/use-activation-history';
 import {
-  ShoppingBag, Copy, Star, Shield, Clock, CheckCircle, XCircle, Loader2, Eye, EyeOff
+  ShoppingBag, Copy, Star, Shield, Clock, CheckCircle, XCircle, Loader2, Eye, EyeOff, RefreshCw, Smartphone
 } from 'lucide-react';
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription
@@ -23,6 +25,7 @@ interface Order {
 
 export default function ShopOrders() {
   const { user } = useAuth();
+  const { records: activations, refreshing, error: trackingError, refresh } = useActivationHistory();
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [showCreds, setShowCreds] = useState<Record<string, boolean>>({});
@@ -113,7 +116,9 @@ export default function ShopOrders() {
         <div className="text-center space-y-2">
           <h1 className="font-heading text-3xl text-gradient-sakura">ĐƠN HÀNG</h1>
           <p className="text-muted-foreground text-sm font-anime">Lịch sử mua hàng của bạn</p>
+          <Button variant="outline" size="sm" disabled={refreshing} onClick={() => { void refresh(); void fetchOrders(); }}><RefreshCw className={`w-4 h-4 mr-2 ${refreshing ? 'animate-spin' : ''}`} />Cập nhật trạng thái</Button>
         </div>
+        {trackingError && <p role="alert" className="text-sm text-destructive">{trackingError}</p>}
 
         {orders.length === 0 ? (
           <div className="text-center py-16 space-y-3">
@@ -126,6 +131,9 @@ export default function ShopOrders() {
               const status = statusConfig[order.status] || statusConfig.pending;
               const StatusIcon = status.icon;
               const warrantyActive = order.warranty_expires_at && new Date(order.warranty_expires_at) > new Date();
+              const activation = activations.find(item => item.stock_item_id === order.stock_item_id);
+              const isUgphone = order.shop_products?.name.toLowerCase().replace(/[^a-z0-9]/g, '').includes('ugphone');
+              const publicCode = order.shop_stock_items?.credentials.match(/^MR-\d{3}-\d{3}$/)?.[0];
 
               return (
                 <div key={order.id} className="p-4 rounded-2xl glass border border-border/50 space-y-3">
@@ -141,6 +149,13 @@ export default function ShopOrders() {
                     <span>{new Date(order.created_at).toLocaleDateString('vi-VN')}</span>
                     <span className="font-heading text-foreground">{order.coins_paid} coin</span>
                   </div>
+
+                  {isUgphone && <div className="space-y-2 border-t border-border pt-3">
+                    <p className="text-sm">Kích hoạt: <span className={activation?.status === 'failed' ? 'text-destructive' : 'text-primary'}>{activation ? activationLabels[activation.status] ?? 'Chưa có kết quả' : 'Chưa ghi nhận kích hoạt'}</span>{activation?.queue_position ? ` · Vị trí #${activation.queue_position}` : ''}</p>
+                    {activation?.device_status && <p className="text-xs text-muted-foreground">{activation.device_status === 'ready' ? 'Đã lấy máy' : 'Lấy máy chưa thành công'}{activation.server ? ` · ${activation.server}` : ''}</p>}
+                    {activation && <p className="text-xs text-muted-foreground">Cập nhật: {new Date(activation.updated_at).toLocaleString('vi-VN')}</p>}
+                    {order.status === 'completed' && <Button variant="outline" size="sm" asChild><Link to={`/ugphone${publicCode ? `?code=${encodeURIComponent(publicCode)}` : ''}`}><Smartphone className="w-4 h-4 mr-2" />{activation ? 'Theo dõi kích hoạt' : 'Kích hoạt'}</Link></Button>}
+                  </div>}
 
                   {/* Credentials */}
                   {order.status === 'completed' && order.shop_stock_items?.credentials && (
@@ -176,7 +191,7 @@ export default function ShopOrders() {
                   {warrantyActive && (
                     <div className="flex items-center gap-1 text-xs text-primary font-anime">
                       <Shield className="w-3 h-3" />
-                      BH đến {new Date(order.warranty_expires_at!).toLocaleDateString('vi-VN')}
+                      BH đến {order.warranty_expires_at ? new Date(order.warranty_expires_at).toLocaleDateString('vi-VN') : ''}
                     </div>
                   )}
 

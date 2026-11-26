@@ -7,6 +7,9 @@ import { Textarea } from '@/components/ui/textarea';
 import { toast } from 'sonner';
 import { Smartphone, Loader2, RefreshCw, Upload, Copy } from 'lucide-react';
 import { classifyTrial, splitTrialRecords, type TrialRecord } from '@/lib/trial-check';
+import ActivationHistory from '@/components/ActivationHistory';
+import ActivationAssistance from '@/components/ActivationAssistance';
+import { useSearchParams } from 'react-router-dom';
 
 const SERVERS = [
   { name: 'Singapore', flag: '🇸🇬' }, { name: 'Hong Kong', flag: '🇭🇰' }, { name: 'Japan', flag: '🇯🇵' },
@@ -15,20 +18,26 @@ const SERVERS = [
 const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
 const call = async (body: Record<string, unknown>) => {
   const { data, error } = await supabase.functions.invoke('ugphone', { body });
-  if (error) throw new Error('Hệ thống đang gặp sự cố, vui lòng thử lại sau');
+  if (error) {
+    const payload = error.context instanceof Response ? await error.context.json().catch(() => null) : null;
+    throw new Error(typeof payload?.error === 'string' ? payload.error : 'Hệ thống đang gặp sự cố, vui lòng thử lại sau');
+  }
   return data as any;
 };
 const pickData = (r: any) => r?.data ?? r;
 const errMsg = (r: any) => r?.error?.message ?? (typeof r?.error === 'string' ? r.error : null);
 
 export default function UgphoneActivate() {
-  const [code, setCode] = useState('');
+  const [params] = useSearchParams();
+  const [code, setCode] = useState(params.get('code') ?? '');
   const [step, setStep] = useState('');
   const [busy, setBusy] = useState(false);
   const [storage, setStorage] = useState('');
   const [server, setServer] = useState('');
   const [result, setResult] = useState<{ ok: boolean; msg: string } | null>(null);
-  const [view, setView] = useState<'activate' | 'lookup' | 'queue' | 'trial'>('activate');
+  const [view, setView] = useState<'activate' | 'lookup' | 'queue' | 'trial' | 'history' | 'support'>(params.has('support') ? 'support' : 'activate');
+  const [supportId, setSupportId] = useState<string | undefined>(params.get('support') ?? undefined);
+  const [supportCode, setSupportCode] = useState<string | undefined>(params.get('code') ?? undefined);
   const [queue, setQueue] = useState<{ waiting: number; running: number; requests: { code: string; status: string; queue_position: number | null }[] } | null>(null);
   const [trialInput, setTrialInput] = useState('');
   const [trials, setTrials] = useState<TrialRecord[]>([]);
@@ -89,7 +98,7 @@ export default function UgphoneActivate() {
       const d = pickData(r);
       if (!finish(d)) {
         if (d?.status === 'failed') setStep('❌ Code này xử lý thất bại, vui lòng liên hệ hỗ trợ.');
-        else if (d?.status === 'waiting' || d?.status === 'processing') setStep(`⏳ Code đang được xử lý${d.queue_position ? ` (vị trí ${d.queue_position})` : ''}, tra cứu lại sau ít phút.`);
+        else if (d?.status === 'waiting' || d?.status === 'processing' || d?.status === 'running') setStep(`⏳ Code đang được xử lý${d.queue_position ? ` (vị trí ${d.queue_position})` : ''}, tra cứu lại sau ít phút.`);
         else setStep('Chưa có kết quả cho code này, tra cứu lại sau ít phút.');
       }
     } catch (e) { setStep(''); toast.error((e as Error).message); }
@@ -113,10 +122,13 @@ export default function UgphoneActivate() {
         <h1 className="font-heading text-3xl sm:text-4xl text-gradient-sakura tracking-wider text-center">KÍCH HOẠT UGPHONE</h1>
 
         <div role="tablist" aria-label="UGPhone" className="grid grid-cols-2 gap-2">
-          {([{ id: 'activate', label: 'Kích hoạt' }, { id: 'lookup', label: 'Tra cứu kết quả' }, { id: 'queue', label: 'Hàng đợi' }, { id: 'trial', label: 'Check Live Trial 4H' }] as const).map(tab => (
+          {([{ id: 'activate', label: 'Kích hoạt' }, { id: 'lookup', label: 'Tra cứu kết quả' }, { id: 'queue', label: 'Hàng đợi' }, { id: 'trial', label: 'Check Live Trial 4H' }, { id: 'history', label: 'Lịch sử kích hoạt' }, { id: 'support', label: 'Hỗ trợ lỗi AI' }] as const).map(tab => (
             <Button key={tab.id} role="tab" aria-selected={view === tab.id} disabled={busy} variant={view === tab.id ? 'default' : 'outline'} className="h-auto min-h-10 whitespace-normal" onClick={() => { setView(tab.id); setStep(''); if (tab.id === 'queue') void loadQueue(); }}>{tab.label}</Button>
           ))}
         </div>
+
+        {view === 'history' && <ActivationHistory onLookup={value => { setCode(value); setView('lookup'); }} onSupport={record => { setSupportId(record.id); setSupportCode(record.public_code); setView('support'); }} />}
+        {view === 'support' && <ActivationAssistance activationId={supportId} publicCode={supportCode} />}
 
         {(view === 'activate' || view === 'lookup') && <section className="py-4 space-y-3">
           <h2 className="font-heading flex items-center gap-2"><Smartphone className="w-5 h-5 text-sakura" /> {view === 'activate' ? 'KÍCH HOẠT' : 'TRA CỨU KẾT QUẢ'}</h2>

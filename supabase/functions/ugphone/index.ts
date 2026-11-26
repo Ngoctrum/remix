@@ -1,5 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.4";
 import { isPublicCode, ownsSoldCode, redactSupplierCode } from "../_shared/activation-code.ts";
+import { ACTIVE_ACTIVATION_STATUSES, saveActivation } from '../_shared/activation-tracking.ts';
+import { z } from 'npm:zod@3';
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -28,6 +30,7 @@ async function redeem(action: string, values: Record<string, string>) {
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+  let recordFailure: (() => Promise<void>) | null = null;
   try {
     const auth = req.headers.get("Authorization");
     if (!auth) return json({ error: "Cần đăng nhập" }, 401);
@@ -39,7 +42,25 @@ Deno.serve(async (req) => {
     const admin = createClient(url, service);
     const { data: { user } } = await sb.auth.getUser();
     if (!user) return json({ error: "Cần đăng nhập" }, 401);
-    const b = await req.json().catch(() => ({}));
+    const parsed = z.object({ action: z.enum(['queue', 'refresh_history', 'redeem', 'lookup', 'status', 'buy']), code: z.string().max(128).optional(), request_id: z.string().max(64).optional(), server: z.string().max(32).optional(), data: z.unknown().optional() }).safeParse(await req.json().catch(() => null));
+    if (!parsed.success) return json({ error: 'Yêu cầu kích hoạt không hợp lệ' }, 400);
+    const b = parsed.data;
+    if (b.action === 'refresh_history') {
+      const { data: active, error } = await admin.from('ugphone_activations').select('stock_item_id,public_code').eq('user_id', user.id).in('status', [...ACTIVE_ACTIVATION_STATUSES]).order('updated_at', { ascending: true }).limit(20);
+      if (error) return json({ error: 'Không thể đọc lịch sử kích hoạt' }, 500);
+      let refreshed = 0;
+      for (const item of active ?? []) {
+        const { data: ownedStock } = await admin.from('shop_stock_items').select('sold_to,status,credentials').eq('id', item.stock_item_id).maybeSingle();
+        if (!ownsSoldCode(ownedStock, user.id)) continue;
+        const { data: stored } = await admin.from('ugphone_code_mappings').select('supplier_code,request_id').eq('stock_item_id', item.stock_item_id).maybeSingle();
+        const value = stored?.request_id ? await redeem('check_status', { code: stored.supplier_code, request_id: stored.request_id }) : await redeem('lookup_code', { code: stored?.supplier_code ?? ownedStock?.credentials ?? '' });
+        // A temporary provider failure must not turn a queued request into a settled failure.
+        if (value.error) continue;
+        await saveActivation(admin, { userId: user.id, stockId: item.stock_item_id, publicCode: item.public_code, action: 'status', value });
+        refreshed++;
+      }
+      return json({ refreshed });
+    }
     const alias = String(b.code ?? "").trim().toUpperCase();
     if (b.action === 'queue') {
       const response = await redeem('list_requests', { limit: '100' });
@@ -60,18 +81,23 @@ Deno.serve(async (req) => {
     }
     const { data: stock } = mapping ? await admin.from('shop_stock_items').select('sold_to,status').eq('id', mapping.stock_item_id).maybeSingle() : { data: null };
     if (!mapping || !ownsSoldCode(stock, user.id)) return json({ error: "Mã không hợp lệ hoặc không thuộc đơn hàng của bạn" }, 403);
+    const resolved = mapping;
     const code = mapping.supplier_code;
+    const record = (value: any) => saveActivation(admin, { userId: user.id, stockId: resolved.stock_item_id, publicCode: isPublicCode(alias) ? alias : 'Mã đơn hàng cũ', action: b.action, value, server: b.server });
+    recordFailure = () => record({ error: 'Không thể kết nối máy chủ kích hoạt' });
     const respond = async (value: any) => {
       const requestId = value?.data?.request_id ?? value?.request_id;
-      if (requestId && mapping.id) {
-        const { error } = await admin.from('ugphone_code_mappings').update({ request_id: String(requestId) }).eq('id', mapping.id);
+      if (requestId && resolved.id) {
+        const { error } = await admin.from('ugphone_code_mappings').update({ request_id: String(requestId) }).eq('id', resolved.id);
         if (error) return json({ error: 'Không thể ghi nhận yêu cầu; vui lòng tra cứu lại sau' }, 500);
       }
+      await record(value);
       return json(redactSupplierCode(value, code, isPublicCode(alias) ? alias : 'Mã đơn hàng cũ'));
     };
 
     if (b.action === "redeem") {
       if (!code) return json({ error: "Vui lòng nhập code" }, 400);
+      await record({ data: { status: 'submitted' } });
       const r = await redeem("submit_code", { code });
       if (r.error) { const l = await redeem("lookup_code", { code }); if (!l.error) return respond(l); }
       return respond(r);
@@ -97,6 +123,7 @@ Deno.serve(async (req) => {
     }
     return json({ error: "Unknown action" }, 400);
   } catch (e) {
+    try { await recordFailure?.(); } catch { /* Do not disclose database or supplier errors. */ }
     console.error("Activation request failed");
     return json({ error: "Hệ thống đang gặp sự cố, vui lòng thử lại sau" }, 500);
   }

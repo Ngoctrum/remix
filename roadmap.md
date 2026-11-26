@@ -5,3 +5,6 @@
 - [x] Replace purchased supplier codes with private owner-bound MR-###-### codes and resolve them only on the server.
 - [x] Test code privacy, database stock wrapping, signed-in queue, trial classification, and invalid-code rejection.
 - [ ] Verify a real supplier purchase through completed remote activation (blocked: a valid purchased supplier code and working ShopCloudPhone account are needed; no paid supplier purchase was made).
+- [ ] Add user-facing AI activation-error assistance through AI Gateway.
+- [ ] Record private activation history and show processing status alongside orders.
+- [ ] Verify AI assistance and activation tracking while signed in.

@@ -47,6 +47,27 @@ export type Database = {
         }
         Relationships: []
       }
+      activation_ai_access_state: {
+        Row: {
+          blocked_at: string
+          feature: string
+          http_status: number
+          reason: string
+        }
+        Insert: {
+          blocked_at?: string
+          feature: string
+          http_status: number
+          reason: string
+        }
+        Update: {
+          blocked_at?: string
+          feature?: string
+          http_status?: number
+          reason?: string
+        }
+        Relationships: []
+      }
       admin_settings: {
         Row: {
           created_at: string
@@ -762,6 +783,66 @@ export type Database = {
           type?: Database["public"]["Enums"]["task_type"]
         }
         Relationships: []
+      }
+      ugphone_activations: {
+        Row: {
+          created_at: string
+          device_status: string | null
+          id: string
+          last_error: string | null
+          order_id: string | null
+          public_code: string
+          queue_position: number | null
+          server: string | null
+          status: string
+          stock_item_id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          device_status?: string | null
+          id?: string
+          last_error?: string | null
+          order_id?: string | null
+          public_code: string
+          queue_position?: number | null
+          server?: string | null
+          status?: string
+          stock_item_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          device_status?: string | null
+          id?: string
+          last_error?: string | null
+          order_id?: string | null
+          public_code?: string
+          queue_position?: number | null
+          server?: string | null
+          status?: string
+          stock_item_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ugphone_activations_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "shop_orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ugphone_activations_stock_item_id_fkey"
+            columns: ["stock_item_id"]
+            isOneToOne: true
+            referencedRelation: "shop_stock_items"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       ugphone_code_mappings: {
         Row: {
