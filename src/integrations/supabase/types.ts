@@ -1,0 +1,1093 @@
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[]
+
+export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: "17.1"
+  }
+  public: {
+    Tables: {
+      achievements: {
+        Row: {
+          coin_threshold: number
+          created_at: string
+          description: string | null
+          icon: string
+          id: string
+          name: string
+          streak_threshold: number
+          task_threshold: number
+        }
+        Insert: {
+          coin_threshold?: number
+          created_at?: string
+          description?: string | null
+          icon?: string
+          id?: string
+          name: string
+          streak_threshold?: number
+          task_threshold?: number
+        }
+        Update: {
+          coin_threshold?: number
+          created_at?: string
+          description?: string | null
+          icon?: string
+          id?: string
+          name?: string
+          streak_threshold?: number
+          task_threshold?: number
+        }
+        Relationships: []
+      }
+      admin_settings: {
+        Row: {
+          created_at: string
+          id: string
+          key: string
+          updated_at: string
+          value: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          key: string
+          updated_at?: string
+          value?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          key?: string
+          updated_at?: string
+          value?: string
+        }
+        Relationships: []
+      }
+      audit_logs: {
+        Row: {
+          action: string
+          created_at: string
+          details: Json | null
+          id: string
+          ip_address: string | null
+          user_id: string
+        }
+        Insert: {
+          action: string
+          created_at?: string
+          details?: Json | null
+          id?: string
+          ip_address?: string | null
+          user_id: string
+        }
+        Update: {
+          action?: string
+          created_at?: string
+          details?: Json | null
+          id?: string
+          ip_address?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      automation_rules: {
+        Row: {
+          action_config: Json
+          action_type: string
+          condition_type: string
+          condition_value: number
+          created_at: string
+          id: string
+          is_active: boolean
+          name: string
+        }
+        Insert: {
+          action_config?: Json
+          action_type?: string
+          condition_type?: string
+          condition_value?: number
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          name: string
+        }
+        Update: {
+          action_config?: Json
+          action_type?: string
+          condition_type?: string
+          condition_value?: number
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          name?: string
+        }
+        Relationships: []
+      }
+      bypass_links: {
+        Row: {
+          code: string
+          created_at: string
+          id: string
+          task_id: string
+          user_id: string
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          id?: string
+          task_id: string
+          user_id: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          id?: string
+          task_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bypass_links_task_id_fkey"
+            columns: ["task_id"]
+            isOneToOne: false
+            referencedRelation: "tasks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      coin_history: {
+        Row: {
+          amount: number
+          created_at: string
+          id: string
+          reward_id: string | null
+          task_id: string | null
+          type: Database["public"]["Enums"]["coin_type"]
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          id?: string
+          reward_id?: string | null
+          task_id?: string | null
+          type: Database["public"]["Enums"]["coin_type"]
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          id?: string
+          reward_id?: string | null
+          task_id?: string | null
+          type?: Database["public"]["Enums"]["coin_type"]
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "coin_history_reward_id_fkey"
+            columns: ["reward_id"]
+            isOneToOne: false
+            referencedRelation: "rewards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "coin_history_task_id_fkey"
+            columns: ["task_id"]
+            isOneToOne: false
+            referencedRelation: "tasks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      daily_checkins: {
+        Row: {
+          checked_in_at: string
+          coin_earned: number
+          created_at: string
+          id: string
+          streak: number
+          user_id: string
+        }
+        Insert: {
+          checked_in_at?: string
+          coin_earned?: number
+          created_at?: string
+          id?: string
+          streak?: number
+          user_id: string
+        }
+        Update: {
+          checked_in_at?: string
+          coin_earned?: number
+          created_at?: string
+          id?: string
+          streak?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
+      link_completions: {
+        Row: {
+          completed_at: string
+          id: string
+          ip_address: string | null
+          link_task_id: string
+          user_id: string
+        }
+        Insert: {
+          completed_at?: string
+          id?: string
+          ip_address?: string | null
+          link_task_id: string
+          user_id: string
+        }
+        Update: {
+          completed_at?: string
+          id?: string
+          ip_address?: string | null
+          link_task_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "link_completions_link_task_id_fkey"
+            columns: ["link_task_id"]
+            isOneToOne: false
+            referencedRelation: "link_tasks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      link_tasks: {
+        Row: {
+          coin_reward: number
+          created_at: string
+          description: string | null
+          id: string
+          is_active: boolean
+          name: string
+          original_url: string
+          provider: string
+          required_visits: number
+          shortened_url: string | null
+        }
+        Insert: {
+          coin_reward?: number
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          name: string
+          original_url: string
+          provider?: string
+          required_visits?: number
+          shortened_url?: string | null
+        }
+        Update: {
+          coin_reward?: number
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          name?: string
+          original_url?: string
+          provider?: string
+          required_visits?: number
+          shortened_url?: string | null
+        }
+        Relationships: []
+      }
+      login_history: {
+        Row: {
+          id: string
+          ip_address: string | null
+          login_at: string
+          success: boolean
+          user_agent: string | null
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          ip_address?: string | null
+          login_at?: string
+          success?: boolean
+          user_agent?: string | null
+          user_id: string
+        }
+        Update: {
+          id?: string
+          ip_address?: string | null
+          login_at?: string
+          success?: boolean
+          user_agent?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      notifications: {
+        Row: {
+          created_at: string
+          id: string
+          is_read: boolean
+          link: string | null
+          message: string
+          title: string
+          type: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          is_read?: boolean
+          link?: string | null
+          message: string
+          title: string
+          type?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_read?: boolean
+          link?: string | null
+          message?: string
+          title?: string
+          type?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          avatar_url: string | null
+          coins: number
+          created_at: string
+          email: string
+          id: string
+          status: string
+          updated_at: string
+          user_id: string
+          username: string
+        }
+        Insert: {
+          avatar_url?: string | null
+          coins?: number
+          created_at?: string
+          email: string
+          id?: string
+          status?: string
+          updated_at?: string
+          user_id: string
+          username: string
+        }
+        Update: {
+          avatar_url?: string | null
+          coins?: number
+          created_at?: string
+          email?: string
+          id?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+          username?: string
+        }
+        Relationships: []
+      }
+      rewards: {
+        Row: {
+          coin_cost: number
+          created_at: string
+          description: string | null
+          id: string
+          name: string
+          provider: string
+        }
+        Insert: {
+          coin_cost?: number
+          created_at?: string
+          description?: string | null
+          id?: string
+          name: string
+          provider: string
+        }
+        Update: {
+          coin_cost?: number
+          created_at?: string
+          description?: string | null
+          id?: string
+          name?: string
+          provider?: string
+        }
+        Relationships: []
+      }
+      shop_categories: {
+        Row: {
+          created_at: string
+          description: string | null
+          icon: string
+          id: string
+          is_active: boolean
+          name: string
+          sort_order: number
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          icon?: string
+          id?: string
+          is_active?: boolean
+          name: string
+          sort_order?: number
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          icon?: string
+          id?: string
+          is_active?: boolean
+          name?: string
+          sort_order?: number
+        }
+        Relationships: []
+      }
+      shop_coupons: {
+        Row: {
+          code: string
+          created_at: string
+          discount_coins: number
+          discount_percent: number
+          expires_at: string | null
+          id: string
+          is_active: boolean
+          max_uses: number
+          min_order_coins: number
+          used_count: number
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          discount_coins?: number
+          discount_percent?: number
+          expires_at?: string | null
+          id?: string
+          is_active?: boolean
+          max_uses?: number
+          min_order_coins?: number
+          used_count?: number
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          discount_coins?: number
+          discount_percent?: number
+          expires_at?: string | null
+          id?: string
+          is_active?: boolean
+          max_uses?: number
+          min_order_coins?: number
+          used_count?: number
+        }
+        Relationships: []
+      }
+      shop_orders: {
+        Row: {
+          coins_paid: number
+          coupon_id: string | null
+          created_at: string
+          discount_amount: number
+          id: string
+          money_paid: number
+          payment_type: Database["public"]["Enums"]["shop_payment_type"]
+          product_id: string
+          refund_reason: string | null
+          refunded_at: string | null
+          status: Database["public"]["Enums"]["shop_order_status"]
+          stock_item_id: string | null
+          user_id: string
+          warranty_expires_at: string | null
+        }
+        Insert: {
+          coins_paid?: number
+          coupon_id?: string | null
+          created_at?: string
+          discount_amount?: number
+          id?: string
+          money_paid?: number
+          payment_type?: Database["public"]["Enums"]["shop_payment_type"]
+          product_id: string
+          refund_reason?: string | null
+          refunded_at?: string | null
+          status?: Database["public"]["Enums"]["shop_order_status"]
+          stock_item_id?: string | null
+          user_id: string
+          warranty_expires_at?: string | null
+        }
+        Update: {
+          coins_paid?: number
+          coupon_id?: string | null
+          created_at?: string
+          discount_amount?: number
+          id?: string
+          money_paid?: number
+          payment_type?: Database["public"]["Enums"]["shop_payment_type"]
+          product_id?: string
+          refund_reason?: string | null
+          refunded_at?: string | null
+          status?: Database["public"]["Enums"]["shop_order_status"]
+          stock_item_id?: string | null
+          user_id?: string
+          warranty_expires_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shop_orders_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "shop_products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shop_orders_stock_item_id_fkey"
+            columns: ["stock_item_id"]
+            isOneToOne: false
+            referencedRelation: "shop_stock_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      shop_products: {
+        Row: {
+          avg_rating: number
+          category_id: string | null
+          created_at: string
+          description: string | null
+          discount_percent: number
+          external_id: string | null
+          external_stock: number | null
+          flash_sale_price_coins: number | null
+          flash_sale_price_money: number | null
+          flash_sale_until: string | null
+          id: string
+          image_url: string | null
+          is_active: boolean
+          is_featured: boolean
+          name: string
+          price_coins: number
+          price_money: number
+          total_sold: number
+          type: Database["public"]["Enums"]["shop_product_type"]
+          updated_at: string
+          warranty_days: number
+        }
+        Insert: {
+          avg_rating?: number
+          category_id?: string | null
+          created_at?: string
+          description?: string | null
+          discount_percent?: number
+          external_id?: string | null
+          external_stock?: number | null
+          flash_sale_price_coins?: number | null
+          flash_sale_price_money?: number | null
+          flash_sale_until?: string | null
+          id?: string
+          image_url?: string | null
+          is_active?: boolean
+          is_featured?: boolean
+          name: string
+          price_coins?: number
+          price_money?: number
+          total_sold?: number
+          type?: Database["public"]["Enums"]["shop_product_type"]
+          updated_at?: string
+          warranty_days?: number
+        }
+        Update: {
+          avg_rating?: number
+          category_id?: string | null
+          created_at?: string
+          description?: string | null
+          discount_percent?: number
+          external_id?: string | null
+          external_stock?: number | null
+          flash_sale_price_coins?: number | null
+          flash_sale_price_money?: number | null
+          flash_sale_until?: string | null
+          id?: string
+          image_url?: string | null
+          is_active?: boolean
+          is_featured?: boolean
+          name?: string
+          price_coins?: number
+          price_money?: number
+          total_sold?: number
+          type?: Database["public"]["Enums"]["shop_product_type"]
+          updated_at?: string
+          warranty_days?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shop_products_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "shop_categories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      shop_reviews: {
+        Row: {
+          comment: string | null
+          created_at: string
+          id: string
+          order_id: string
+          product_id: string
+          rating: number
+          user_id: string
+        }
+        Insert: {
+          comment?: string | null
+          created_at?: string
+          id?: string
+          order_id: string
+          product_id: string
+          rating: number
+          user_id: string
+        }
+        Update: {
+          comment?: string | null
+          created_at?: string
+          id?: string
+          order_id?: string
+          product_id?: string
+          rating?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shop_reviews_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: true
+            referencedRelation: "shop_orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shop_reviews_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "shop_products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      shop_stock_items: {
+        Row: {
+          batch_id: string | null
+          created_at: string
+          credentials: string
+          expires_at: string | null
+          id: string
+          note: string | null
+          product_id: string
+          sold_at: string | null
+          sold_to: string | null
+          status: Database["public"]["Enums"]["shop_stock_status"]
+        }
+        Insert: {
+          batch_id?: string | null
+          created_at?: string
+          credentials: string
+          expires_at?: string | null
+          id?: string
+          note?: string | null
+          product_id: string
+          sold_at?: string | null
+          sold_to?: string | null
+          status?: Database["public"]["Enums"]["shop_stock_status"]
+        }
+        Update: {
+          batch_id?: string | null
+          created_at?: string
+          credentials?: string
+          expires_at?: string | null
+          id?: string
+          note?: string | null
+          product_id?: string
+          sold_at?: string | null
+          sold_to?: string | null
+          status?: Database["public"]["Enums"]["shop_stock_status"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shop_stock_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "shop_products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tasks: {
+        Row: {
+          coin_reward: number
+          created_at: string
+          description: string | null
+          id: string
+          name: string
+          type: Database["public"]["Enums"]["task_type"]
+        }
+        Insert: {
+          coin_reward?: number
+          created_at?: string
+          description?: string | null
+          id?: string
+          name: string
+          type?: Database["public"]["Enums"]["task_type"]
+        }
+        Update: {
+          coin_reward?: number
+          created_at?: string
+          description?: string | null
+          id?: string
+          name?: string
+          type?: Database["public"]["Enums"]["task_type"]
+        }
+        Relationships: []
+      }
+      user_achievements: {
+        Row: {
+          achievement_id: string
+          earned_at: string
+          id: string
+          user_id: string
+        }
+        Insert: {
+          achievement_id: string
+          earned_at?: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          achievement_id?: string
+          earned_at?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_achievements_achievement_id_fkey"
+            columns: ["achievement_id"]
+            isOneToOne: false
+            referencedRelation: "achievements"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_rewards: {
+        Row: {
+          approval_timestamp: string | null
+          approved_by: string | null
+          created_at: string
+          id: string
+          redemption_code: string
+          reward_id: string
+          status: string
+          user_id: string
+        }
+        Insert: {
+          approval_timestamp?: string | null
+          approved_by?: string | null
+          created_at?: string
+          id?: string
+          redemption_code: string
+          reward_id: string
+          status?: string
+          user_id: string
+        }
+        Update: {
+          approval_timestamp?: string | null
+          approved_by?: string | null
+          created_at?: string
+          id?: string
+          redemption_code?: string
+          reward_id?: string
+          status?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_rewards_reward_id_fkey"
+            columns: ["reward_id"]
+            isOneToOne: false
+            referencedRelation: "rewards"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
+      user_tasks: {
+        Row: {
+          completed_at: string
+          id: string
+          status: string
+          task_id: string
+          user_id: string
+        }
+        Insert: {
+          completed_at?: string
+          id?: string
+          status?: string
+          task_id: string
+          user_id: string
+        }
+        Update: {
+          completed_at?: string
+          id?: string
+          status?: string
+          task_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_tasks_task_id_fkey"
+            columns: ["task_id"]
+            isOneToOne: false
+            referencedRelation: "tasks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+    }
+    Views: {
+      [_ in never]: never
+    }
+    Functions: {
+      approve_reward_redemption: {
+        Args: { _reward_id: string }
+        Returns: boolean
+      }
+      approve_task_completion: {
+        Args: { _task_completion_id: string }
+        Returns: boolean
+      }
+      check_achievements: { Args: { _user_id: string }; Returns: Json }
+      check_coupon: { Args: { _code: string; _price: number }; Returns: Json }
+      complete_bypass_link: {
+        Args: { _code: string; _user_id: string }
+        Returns: boolean
+      }
+      complete_task: {
+        Args: { _task_id: string; _user_id: string }
+        Returns: boolean
+      }
+      daily_checkin: { Args: { _user_id: string }; Returns: Json }
+      get_admin_stats: { Args: never; Returns: Json }
+      get_leaderboard: {
+        Args: never
+        Returns: {
+          current_coins: number
+          total_earned: number
+          user_id: string
+          username: string
+        }[]
+      }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      redeem_reward: {
+        Args: { _reward_id: string; _user_id: string }
+        Returns: string
+      }
+      reject_reward_redemption: {
+        Args: { _reward_id: string }
+        Returns: boolean
+      }
+      reject_task_completion: {
+        Args: { _task_completion_id: string }
+        Returns: boolean
+      }
+      shop_purchase: {
+        Args: { _coupon_code?: string; _product_id: string; _user_id: string }
+        Returns: Json
+      }
+      shop_refund: { Args: { _order_id: string }; Returns: boolean }
+      verify_link_completion: {
+        Args: { _ip: string; _link_task_id: string; _user_id: string }
+        Returns: Json
+      }
+    }
+    Enums: {
+      app_role: "admin" | "user"
+      coin_type: "earn" | "spend" | "bonus"
+      shop_order_status: "pending" | "completed" | "refunded" | "cancelled"
+      shop_payment_type: "coin" | "money" | "mixed"
+      shop_product_type: "account" | "code" | "service"
+      shop_stock_status: "available" | "sold" | "reserved"
+      task_type: "video" | "survey" | "post"
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
+  }
+}
+
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R
+      }
+      ? R
+      : never
+    : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I
+      }
+      ? I
+      : never
+    : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U
+      }
+      ? U
+      : never
+    : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never) = never,
+> = DefaultSchemaEnumNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+    : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never) = never,
+> = PublicCompositeTypeNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+    : never
+
+export const Constants = {
+  public: {
+    Enums: {
+      app_role: ["admin", "user"],
+      coin_type: ["earn", "spend", "bonus"],
+      shop_order_status: ["pending", "completed", "refunded", "cancelled"],
+      shop_payment_type: ["coin", "money", "mixed"],
+      shop_product_type: ["account", "code", "service"],
+      shop_stock_status: ["available", "sold", "reserved"],
+      task_type: ["video", "survey", "post"],
+    },
+  },
+} as const
