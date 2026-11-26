@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "UGPhone · Đăng nhập một chạm",
+  "version": "1.0.0",
+  "description": "Đăng nhập UGPhone bằng dữ liệu được sao chép sau khi lấy máy trên website.",
+  "permissions": ["scripting", "tabs"],
+  "host_permissions": ["https://www.ugphone.com/*"],
+  "action": { "default_popup": "popup.html", "default_title": "Đăng nhập UGPhone" },
+  "background": { "service_worker": "background.js", "type": "module" }
+}

@@ -9,3 +9,4 @@
 - Keep AI activation support denials in a service-only access-state table; reloads and repeated submissions must not replay a blocked provider call.
 - Validate ShopCloudPhone responses through the shared parser and diagnose connectivity with an admin-only catalog read; this avoids purchases during checks and keeps provider error contents private.
 - Admin order Request IDs are read through a server-verified admin action that selects only order links and request IDs; the private supplier mapping retains its service-only grants.
+- Keep the UGPhone paste-to-login extension in extension/ with a packaged ZIP in public/; use a service worker for tab navigation and injection so closing the popup does not interrupt login, with no persisted session data or new API endpoints.

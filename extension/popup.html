@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Đăng nhập UGPhone</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header><span class="mark" aria-hidden="true">U</span><div><h1>UGPhone</h1><p>Đăng nhập một chạm</p></div></header>
+  <main>
+    <form id="login-form">
+      <label for="login-data">Mã đăng nhập</label>
+      <textarea id="login-data" rows="8" autocomplete="off" spellcheck="false" required placeholder="Dán dữ liệu đăng nhập UGPhone"></textarea>
+      <label class="confirmation"><input id="confirm" type="checkbox" required><span>Thay phiên UGPhone đang đăng nhập trên trình duyệt này</span></label>
+      <button id="login" type="submit"><span aria-hidden="true">↗</span> Đăng nhập UGPhone</button>
+    </form>
+    <p id="status" role="status" aria-live="polite"></p>
+  </main>
+  <footer><span class="dot" aria-hidden="true"></span>Không lưu mã đăng nhập</footer>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

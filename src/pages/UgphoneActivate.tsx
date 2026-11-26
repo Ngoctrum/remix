@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from 'sonner';
-import { Smartphone, Loader2, RefreshCw, Upload, Copy } from 'lucide-react';
+import { Smartphone, Loader2, RefreshCw, Upload, Copy, Download } from 'lucide-react';
 import { classifyTrial, splitTrialRecords, type TrialRecord } from '@/lib/trial-check';
 import ActivationHistory from '@/components/ActivationHistory';
 import ActivationAssistance from '@/components/ActivationAssistance';
@@ -111,6 +111,18 @@ export default function UgphoneActivate() {
     catch { toast.error('Không thể copy dữ liệu đăng nhập'); }
   };
 
+  const downloadExtension = async () => {
+    try {
+      const response = await fetch('/ugphone-login-extension.zip');
+      if (!response.ok) throw new Error('Không thể tải tiện ích. Vui lòng thử lại.');
+      const url = URL.createObjectURL(await response.blob());
+      const link = document.createElement('a');
+      link.href = url; link.download = 'ugphone-login-extension.zip';
+      document.body.appendChild(link); link.click(); link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+    } catch { toast.error('Không thể tải tiện ích. Vui lòng thử lại.'); }
+  };
+
   const buy = async () => {
     if (!server) return toast.error('Vui lòng chọn server');
     setBusy(true); setResult(null);
@@ -184,11 +196,25 @@ export default function UgphoneActivate() {
             </Button>
             {result && <p className={`text-sm font-anime ${result.ok ? 'text-sakura' : 'text-destructive'}`}>{result.ok ? '🎉 ' : '❌ '}{result.msg}</p>}
             {result?.ok && <div className="space-y-2">
-              <div className="flex items-center justify-between gap-2"><h3 className="font-heading">DỮ LIỆU ĐĂNG NHẬP UGPHONE</h3><Button variant="outline" size="icon" aria-label="Copy dữ liệu đăng nhập" title="Copy dữ liệu đăng nhập" onClick={copyLogin}><Copy className="w-4 h-4" /></Button></div>
+              <h3 className="font-heading">DỮ LIỆU ĐĂNG NHẬP UGPHONE</h3>
+              <Button variant="outline" onClick={copyLogin} className="w-full"><Copy className="w-4 h-4 mr-2" />Sao chép mã đăng nhập</Button>
               <Textarea readOnly aria-label="Dữ liệu đăng nhập UGPhone" value={storage} rows={6} className="text-xs font-mono bg-muted/50" />
             </div>}
           </section>
         )}
+        <section className="border-t border-border py-6 space-y-3">
+          <h2 className="font-heading">TIỆN ÍCH ĐĂNG NHẬP UGPHONE</h2>
+          <Button variant="outline" onClick={downloadExtension} className="w-full sm:w-auto"><Download className="w-4 h-4 mr-2" />Tải tiện ích đăng nhập một chạm</Button>
+          <details className="text-sm text-muted-foreground">
+            <summary className="cursor-pointer">Cài tiện ích trên Chrome / Edge</summary>
+            <ol className="list-decimal pl-5 mt-3 space-y-2">
+              <li>Giải nén tệp vừa tải.</li>
+              <li>Mở <span className="font-mono">chrome://extensions</span> (Edge: <span className="font-mono">edge://extensions</span>).</li>
+              <li>Bật <strong>Chế độ dành cho nhà phát triển / Developer mode</strong>.</li>
+              <li>Chọn <strong>Tải tiện ích đã giải nén / Load unpacked</strong> rồi chọn thư mục vừa giải nén.</li>
+            </ol>
+          </details>
+        </section>
       </div>
     </UserLayout>
   );
