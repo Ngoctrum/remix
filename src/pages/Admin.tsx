@@ -889,12 +889,29 @@ function AdminSettings() {
   };
 
   const [syncing, setSyncing] = useState(false);
+  const [checkingParent, setCheckingParent] = useState(false);
+  const [parentConnection, setParentConnection] = useState<{ ok: boolean; msg: string } | null>(null);
+  const parentError = async (error: unknown) => {
+    const response = (error as { context?: Response } | null)?.context;
+    try { return (await response?.json())?.error as string | undefined; } catch { return undefined; }
+  };
+  const checkParent = async () => {
+    setCheckingParent(true);
+    try {
+      const { data, error } = await supabase.functions.invoke('parent-site', { body: { action: 'test' } });
+      setParentConnection({ ok: !error && data?.connected === true, msg: data?.message || data?.error || await parentError(error) || 'Không kiểm tra được kết nối. Hãy đăng nhập tài khoản quản trị.' });
+    } catch {
+      setParentConnection({ ok: false, msg: 'Không kiểm tra được kết nối. Vui lòng thử lại.' });
+    } finally { setCheckingParent(false); }
+  };
   const syncParent = async () => {
     setSyncing(true);
-    const { data, error } = await supabase.functions.invoke('parent-site', { body: { action: 'sync' } });
-    if (error || data?.error) toast.error(data?.error || 'Không lấy được hàng');
-    else toast.success(`Đã cập nhật ${data.synced} sản phẩm (1 coin = ${data.rate}đ, +${data.markup}%)`);
-    setSyncing(false);
+    try {
+      const { data, error } = await supabase.functions.invoke('parent-site', { body: { action: 'sync' } });
+      if (error || data?.error) toast.error(data?.error || await parentError(error) || 'Không lấy được hàng');
+      else toast.success(`Đã cập nhật ${data.synced} sản phẩm (1 coin = ${data.rate}đ, +${data.markup}%)`);
+    } catch { toast.error('Không liên lạc được ShopCloudPhone. Vui lòng thử lại.'); }
+    finally { setSyncing(false); }
   };
 
   const saveSetting = async (key: string, value: string) => {
@@ -1008,6 +1025,11 @@ function AdminSettings() {
         <Button type="button" variant="outline" disabled={syncing} onClick={syncParent} className="mt-4 ml-2 font-anime rounded-xl">
           {syncing ? '⏳ Đang lấy hàng...' : '🔄 Lấy hàng từ ShopCloudPhone'}
         </Button>
+        <Button type="button" variant="outline" disabled={checkingParent || syncing} onClick={checkParent} className="mt-4 sm:ml-2 font-anime rounded-xl">
+          <Activity className="w-4 h-4 mr-1" />
+          {checkingParent ? 'Đang kiểm tra...' : 'Kiểm tra ShopCloudPhone'}
+        </Button>
+        {parentConnection && <p role="status" className={`text-sm mt-2 break-words ${parentConnection.ok ? 'text-primary' : 'text-destructive'}`}>{parentConnection.msg}</p>}
         {(Number(settings.scp_vnd_per_coin) > 0) && (
           <p className="text-xs text-muted-foreground mt-2">
             Ví dụ: hàng 10.000đ → {Math.ceil(10000 * (1 + (Number(settings.scp_markup_percent) || 30) / 100) / Number(settings.scp_vnd_per_coin))} coin. Lưu cài đặt trước rồi bấm lấy hàng để cập nhật giá.

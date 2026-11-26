@@ -6,3 +6,4 @@
 - New user activation assistance streams through the AI SDK Responses adapter in an authenticated edge function; existing admin AI clients and models stay unchanged.
 - Activation tracking is separate from purchase settlement and is writable only by server functions; user history and order views share owner-scoped reads and foreground status refreshes.
 - Keep AI activation support denials in a service-only access-state table; reloads and repeated submissions must not replay a blocked provider call.
+- Validate ShopCloudPhone responses through the shared parser and diagnose connectivity with an admin-only catalog read; this avoids purchases during checks and keeps provider error contents private.

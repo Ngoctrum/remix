@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.4";
+import { parseShopCloudPhoneResponse } from "../_shared/shopcloudphone-response.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -11,14 +12,20 @@ const BASE = "https://shopcloudphone.com/api";
 export const DEFAULT_DESC = "Hàng mua có lỗi xin đừng lo lắng, hãy gửi form để được bồi thường.";
 
 async function call(path: string, extra: Record<string, string> = {}) {
+  const username = Deno.env.get("SHOPCLOUDPHONE_USERNAME") ?? "";
+  const password = Deno.env.get("SHOPCLOUDPHONE_PASSWORD") ?? "";
+  if (!username || !password) return { status: "error", msg: "Chưa cấu hình tài khoản ShopCloudPhone. Cần tên đăng nhập và mật khẩu, không cần API key." };
   const qs = new URLSearchParams({
-    username: Deno.env.get("SHOPCLOUDPHONE_USERNAME") ?? "",
-    password: Deno.env.get("SHOPCLOUDPHONE_PASSWORD") ?? "",
+    username,
+    password,
     ...extra,
   });
-  const r = await fetch(`${BASE}/${path}?${qs}`);
-  const text = await r.text();
-  try { return JSON.parse(text); } catch { return { status: "error", msg: text.slice(0, 300) }; }
+  try {
+    const r = await fetch(`${BASE}/${path}?${qs}`, { signal: AbortSignal.timeout(20000) });
+    return parseShopCloudPhoneResponse(await r.text(), r.ok);
+  } catch {
+    return { status: "error", msg: "Không thể liên lạc ShopCloudPhone. Vui lòng thử lại sau." };
+  }
 }
 
 // coins = ceil(parent price (đ) * (1 + markup%) / đồng-per-coin)
@@ -77,6 +84,12 @@ Deno.serve(async (req) => {
     const { data: isAdmin } = await supabase.rpc("has_role", { _user_id: user.id, _role: "admin" });
     if (!isAdmin) return json({ error: "Admin only" }, 403);
 
+    if (action === "test") {
+      const result = await call("ListResource.php");
+      return json(result.status === "success"
+        ? { connected: true, message: "Đã kết nối tài khoản ShopCloudPhone." }
+        : { connected: false, message: result.msg });
+    }
     if (action === "balance") return json(await call("GetBalance.php"));
     if (action === "list") return json(await call("ListResource.php"));
     if (action === "sync") {
