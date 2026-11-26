@@ -6,7 +6,11 @@ import { getLovableAiGatewayResponseHeaders } from '../_shared/run-id.ts';
 import { gatewayFailure, sanitizeActivationDescription } from '../_shared/activation-tracking.ts';
 
 const bodySchema = z.object({ description: z.string().trim().min(10).max(4000), activation_id: z.string().uuid().optional() });
-const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+const json = (body: unknown, status = 200, extraHeaders?: HeadersInit) => {
+  const headers = getLovableAiGatewayResponseHeaders(extraHeaders, corsHeaders);
+  headers.set('Content-Type', 'application/json');
+  return new Response(JSON.stringify(body), { status, headers });
+};
 
 Deno.serve(async req => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
@@ -55,7 +59,7 @@ Deno.serve(async req => {
     const firstPart = iterator.next();
     await headersReady;
     if (req.signal.aborted) return json({ error: 'Đã dừng yêu cầu' }, 499);
-    if (failure) { await persistBlock(failure); return json({ error: failure.message }, failure.status); }
+    if (failure) { await persistBlock(failure); return json({ error: failure.message }, failure.status, gatewayHeaders); }
     const encoder = new TextEncoder();
     const stream = new ReadableStream({
       async start(controller) {
@@ -78,7 +82,7 @@ Deno.serve(async req => {
           controller.close();
         }
       },
-      cancel: () => iterator.return?.(),
+      cancel: async () => { await iterator.return?.(); },
     });
     gatewayHeaders.set('Content-Type', 'text/event-stream');
     gatewayHeaders.set('Cache-Control', 'no-cache');

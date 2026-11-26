@@ -2,11 +2,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.4";
 import { isPublicCode, ownsSoldCode, redactSupplierCode } from "../_shared/activation-code.ts";
 import { ACTIVE_ACTIVATION_STATUSES, saveActivation } from '../_shared/activation-tracking.ts';
 import { z } from 'npm:zod@3';
-
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-};
+import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
@@ -84,15 +80,16 @@ Deno.serve(async (req) => {
     const resolved = mapping;
     const code = mapping.supplier_code;
     const record = (value: any) => saveActivation(admin, { userId: user.id, stockId: resolved.stock_item_id, publicCode: isPublicCode(alias) ? alias : 'Mã đơn hàng cũ', action: b.action, value, server: b.server });
-    recordFailure = () => record({ error: 'Không thể kết nối máy chủ kích hoạt' });
+    recordFailure = async () => { await record({ error: 'Không thể kết nối máy chủ kích hoạt' }); };
     const respond = async (value: any) => {
       const requestId = value?.data?.request_id ?? value?.request_id;
       if (requestId && resolved.id) {
         const { error } = await admin.from('ugphone_code_mappings').update({ request_id: String(requestId) }).eq('id', resolved.id);
         if (error) return json({ error: 'Không thể ghi nhận yêu cầu; vui lòng tra cứu lại sau' }, 500);
       }
-      await record(value);
-      return json(redactSupplierCode(value, code, isPublicCode(alias) ? alias : 'Mã đơn hàng cũ'));
+      const tracking = await record(value);
+      const safe = redactSupplierCode(value, code, isPublicCode(alias) ? alias : 'Mã đơn hàng cũ');
+      return json(safe && typeof safe === 'object' && !Array.isArray(safe) ? { ...safe, tracking } : safe);
     };
 
     if (b.action === "redeem") {

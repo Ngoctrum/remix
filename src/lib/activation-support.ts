@@ -31,7 +31,7 @@ export async function consumeSupportStream(response: Response, onEvent: (event: 
         const event = parseSupportEvent(block);
         if (!event) continue;
         onEvent(event);
-        if (event.type === 'done' || event.type === 'error') completed = true;
+        if (event.type === 'done' || event.type === 'error') { completed = true; await reader.cancel(); return; }
       }
       if (done) break;
     }

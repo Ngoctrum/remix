@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { activationState, nextActivationState, sanitizeActivationDescription, gatewayFailure } from '../../supabase/functions/_shared/activation-tracking';
+import { activationState, nextActivationState, sanitizeActivationDescription, gatewayFailure, saveActivation } from '../../supabase/functions/_shared/activation-tracking';
 import { consumeSupportStream } from '../lib/activation-support';
 
 describe('activation tracking', () => {
@@ -12,6 +12,23 @@ describe('activation tracking', () => {
   it('does not downgrade an already completed activation', () => {
     expect(nextActivationState('completed', 'failed')).toBe('completed');
     expect(nextActivationState('waiting', 'running')).toBe('running');
+  });
+  it('stores owner-linked tracking without changing purchase settlement', async () => {
+    const writes: { table: string; row: any }[] = [];
+    const admin = { from: (table: string) => {
+      const query = { select: () => query, eq: () => query, order: () => query, limit: () => query,
+        maybeSingle: async () => ({ data: table === 'shop_orders' ? { id: 'order-1' } : { status: 'completed', device_status: null, server: null }, error: null }),
+        upsert: async (row: any) => { writes.push({ table, row }); return { error: null }; },
+      };
+      return query;
+    } };
+    const result = await saveActivation(admin, { userId: 'buyer-1', stockId: 'stock-1', publicCode: 'MR-123-456', action: 'buy', server: 'Japan', value: { status: 'error', error: 'failed' } });
+    expect(result).toEqual({ status: 'completed', device_status: 'failed' });
+    expect(writes).toHaveLength(1);
+    expect(writes[0].table).toBe('ugphone_activations');
+    expect(writes[0].row.user_id).toBe('buyer-1');
+    expect(writes[0].row.order_id).toBe('order-1');
+    expect(writes[0].row.public_code).toBe('MR-123-456');
   });
   it('removes supplier codes, account details, and public aliases before AI analysis', () => {
     const description = 'MR-123-456 UGFFKL97EYHTUEDIQZXQSLG7T4YY3H78X73APJL7BWH0FYLUEJ test@example.com password=private-test-value';
@@ -41,7 +58,7 @@ describe('AI assistance streaming', () => {
   });
   it('surfaces a terminal streamed failure instead of a fake answer', async () => {
     const events: string[] = [];
-    await consumeSupportStream(new Response('event: error\ndata: {"message":"AI bị chặn"}\n\n'), event => { if (event.type === 'error') events.push(event.message); });
+    await consumeSupportStream(new Response('event: error\ndata: {"message":"AI bị chặn"}\n\nevent: text\ndata: {"text":"Không được hiển thị"}\n\n'), event => { if (event.type === 'error') events.push(event.message); if (event.type === 'text') events.push(event.text); });
     expect(events).toEqual(['AI bị chặn']);
   });
 });

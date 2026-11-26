@@ -22,17 +22,19 @@ export async function saveActivation(admin: any, details: { userId: string; stoc
   const isDevice = details.action === 'buy';
   const deviceOk = !details.value?.error && (details.value?.code === 0 || details.value?.status === 'success');
   const position = Number(data?.queue_position ?? data?.position);
-  const status = isDevice ? previous?.status ?? 'completed' : nextActivationState(previous?.status, activationState(details.value));
+  const status = isDevice ? previous?.status ?? (deviceOk ? 'completed' : 'unknown') : nextActivationState(previous?.status, activationState(details.value));
+  const deviceStatus = isDevice ? deviceOk ? 'ready' : 'failed' : previous?.device_status ?? null;
   const { error } = await admin.from('ugphone_activations').upsert({
     user_id: details.userId, stock_item_id: details.stockId, order_id: order?.id ?? null,
     public_code: details.publicCode, status,
     queue_position: Number.isInteger(position) && position > 0 ? position : null,
-    device_status: isDevice ? deviceOk ? 'ready' : 'failed' : previous?.device_status ?? null,
+    device_status: deviceStatus,
     server: isDevice ? details.server ?? null : previous?.server ?? null,
     last_error: details.value?.error || status === 'failed' || (isDevice && !deviceOk) ? 'Chưa xử lý thành công. Bạn có thể mô tả lỗi để nhận hỗ trợ.' : null,
     updated_at: new Date().toISOString(),
   }, { onConflict: 'stock_item_id' });
   if (error) throw new Error('Cannot save activation tracking');
+  return { status, device_status: deviceStatus };
 }
 
 export function sanitizeActivationDescription(value: string): string {

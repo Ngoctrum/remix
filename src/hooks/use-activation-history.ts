@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 
@@ -18,11 +18,15 @@ export function useActivationHistory(enabled = true) {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState('');
+  const [recordsOwner, setRecordsOwner] = useState<string | null>(null);
+  const currentOwner = useRef(user?.id);
+  currentOwner.current = user?.id;
   const load = useCallback(async () => {
     if (!user) { setRecords([]); setLoading(false); return; }
     const { data, error: readError } = await supabase.from('ugphone_activations').select('*').eq('user_id', user.id).order('created_at', { ascending: false }).limit(200);
+    if (currentOwner.current !== user.id) return;
     if (readError) setError('Không thể tải lịch sử kích hoạt');
-    else { setRecords(data ?? []); setError(''); }
+    else { setRecords(data ?? []); setRecordsOwner(user.id); setError(''); }
     setLoading(false);
   }, [user?.id]);
   const refresh = useCallback(async () => {
@@ -40,5 +44,5 @@ export function useActivationHistory(enabled = true) {
     const timer = window.setInterval(() => { if (document.visibilityState === 'visible') void refresh(); }, 10000);
     return () => window.clearInterval(timer);
   }, [enabled, active, refreshing, refresh]);
-  return { records, loading, refreshing, error, reload: load, refresh };
+  return { records: recordsOwner === user?.id ? records : [], loading, refreshing, error, reload: load, refresh };
 }

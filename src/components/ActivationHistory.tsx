@@ -1,6 +1,7 @@
 import { RefreshCw, Search, Sparkles, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { activationLabels, type ActivationRecord, useActivationHistory } from '@/hooks/use-activation-history';
+import { Link } from 'react-router-dom';
 
 export default function ActivationHistory({ onLookup, onSupport }: { onLookup: (code: string) => void; onSupport: (record: ActivationRecord) => void }) {
   const { records, loading, refreshing, error, refresh } = useActivationHistory();
@@ -13,7 +14,7 @@ export default function ActivationHistory({ onLookup, onSupport }: { onLookup: (
       {record.device_status && <p className={`text-sm ${record.device_status === 'failed' ? 'text-destructive' : 'text-primary'}`}>{record.device_status === 'ready' ? `Đã lấy máy${record.server ? ` · ${record.server}` : ''}` : 'Lấy máy chưa thành công'}</p>}
       {record.last_error && <p className="text-sm text-destructive">{record.last_error}</p>}
       <p className="text-xs text-muted-foreground">Cập nhật: {new Date(record.updated_at).toLocaleString('vi-VN')}</p>
-      <div className="flex flex-wrap gap-2"><Button variant="outline" size="sm" onClick={() => onLookup(record.public_code)}><Search className="w-4 h-4 mr-2" />Tra cứu</Button><Button variant="ghost" size="sm" onClick={() => onSupport(record)}><Sparkles className="w-4 h-4 mr-2" />Hỗ trợ lỗi</Button></div>
+      <div className="flex flex-wrap gap-2">{record.public_code.startsWith('MR-') ? <Button variant="outline" size="sm" onClick={() => onLookup(record.public_code)}><Search className="w-4 h-4 mr-2" />Tra cứu</Button> : <Button variant="outline" size="sm" asChild><Link to="/shop/orders"><Search className="w-4 h-4 mr-2" />Xem đơn hàng cũ</Link></Button>}<Button variant="ghost" size="sm" onClick={() => onSupport(record)}><Sparkles className="w-4 h-4 mr-2" />Hỗ trợ lỗi</Button></div>
     </article>)}</div>}
   </section>;
 }

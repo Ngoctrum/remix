@@ -35,7 +35,7 @@ export default function UgphoneActivate() {
   const [storage, setStorage] = useState('');
   const [server, setServer] = useState('');
   const [result, setResult] = useState<{ ok: boolean; msg: string } | null>(null);
-  const [view, setView] = useState<'activate' | 'lookup' | 'queue' | 'trial' | 'history' | 'support'>(params.has('support') ? 'support' : 'activate');
+  const [view, setView] = useState<'activate' | 'lookup' | 'queue' | 'trial' | 'history' | 'support'>(params.has('support') ? 'support' : params.get('view') === 'history' ? 'history' : 'activate');
   const [supportId, setSupportId] = useState<string | undefined>(params.get('support') ?? undefined);
   const [supportCode, setSupportCode] = useState<string | undefined>(params.get('code') ?? undefined);
   const [queue, setQueue] = useState<{ waiting: number; running: number; requests: { code: string; status: string; queue_position: number | null }[] } | null>(null);
@@ -110,7 +110,7 @@ export default function UgphoneActivate() {
     setBusy(true); setResult(null);
     try {
       const r = await call({ action: 'buy', code: code.trim(), server, data: storage });
-      const ok = r?.code === 0 || r?.status === 'success' || /thành công|success/i.test(r?.message ?? '');
+      const ok = r?.tracking?.device_status === 'ready';
       setResult({ ok: ok && !r?.error, msg: r?.error || r?.message || (ok ? `Lấy máy thành công ở server ${server}! Kiểm tra trang UGPhone của bạn.` : 'Lấy máy thất bại, vui lòng thử lại') });
     } catch (e) { setResult({ ok: false, msg: (e as Error).message }); }
     setBusy(false);

@@ -154,7 +154,7 @@ export default function ShopOrders() {
                     <p className="text-sm">Kích hoạt: <span className={activation?.status === 'failed' ? 'text-destructive' : 'text-primary'}>{activation ? activationLabels[activation.status] ?? 'Chưa có kết quả' : 'Chưa ghi nhận kích hoạt'}</span>{activation?.queue_position ? ` · Vị trí #${activation.queue_position}` : ''}</p>
                     {activation?.device_status && <p className="text-xs text-muted-foreground">{activation.device_status === 'ready' ? 'Đã lấy máy' : 'Lấy máy chưa thành công'}{activation.server ? ` · ${activation.server}` : ''}</p>}
                     {activation && <p className="text-xs text-muted-foreground">Cập nhật: {new Date(activation.updated_at).toLocaleString('vi-VN')}</p>}
-                    {order.status === 'completed' && <Button variant="outline" size="sm" asChild><Link to={`/ugphone${publicCode ? `?code=${encodeURIComponent(publicCode)}` : ''}`}><Smartphone className="w-4 h-4 mr-2" />{activation ? 'Theo dõi kích hoạt' : 'Kích hoạt'}</Link></Button>}
+                    {order.status === 'completed' && <Button variant="outline" size="sm" asChild><Link to={`/ugphone${activation ? `?view=history${publicCode ? `&code=${encodeURIComponent(publicCode)}` : ''}` : publicCode ? `?code=${encodeURIComponent(publicCode)}` : ''}`}><Smartphone className="w-4 h-4 mr-2" />{activation ? 'Theo dõi kích hoạt' : 'Kích hoạt'}</Link></Button>}
                   </div>}
 
                   {/* Credentials */}
