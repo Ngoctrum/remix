@@ -1,0 +1,3 @@
+- [ ] Update requested integration secrets (waiting for secure entry).
+- [x] Verify the reported mobile hook error is absent in the current successful preview.
+- [x] Create the requested administrator account and verify sign-in and administrator access.
