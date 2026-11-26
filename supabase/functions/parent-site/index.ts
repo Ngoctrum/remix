@@ -65,8 +65,10 @@ Deno.serve(async (req) => {
         return json({ success: false, message: "Hệ thống đang gặp sự cố máy chủ, vui lòng thử lại sau. Coin của bạn chưa bị trừ." });
       }
       const items: string[] = (res.data ?? []).map((d: any) => typeof d === "string" ? d : (d.account ?? JSON.stringify(d)));
-      const credentials = items.join("\n") || JSON.stringify(res);
-      await admin.from("shop_stock_items").insert({ product_id: prod.id, credentials, status: "available", note: "shopcloudphone " + (res.trans_id ?? "") });
+      const credentials = items.join("\n");
+      if (!credentials) return json({ success: false, message: "Nhà cung cấp chưa trả mã hợp lệ. Coin của bạn chưa bị trừ." });
+      const { error: stockError } = await admin.from("shop_stock_items").insert({ product_id: prod.id, credentials, status: "available", note: "shopcloudphone " + (res.trans_id ?? "") });
+      if (stockError) return json({ success: false, message: "Không thể lưu mã đơn hàng. Coin của bạn chưa bị trừ, vui lòng liên hệ hỗ trợ." });
       const { data: result, error } = await supabase.rpc("shop_purchase", { _user_id: user.id, _product_id: prod.id, _coupon_code: body.coupon_code || null });
       if (error) return json({ success: false, message: error.message });
       return json(result);

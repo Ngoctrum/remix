@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.4";
+import { isPublicCode, ownsSoldCode, redactSupplierCode } from "../_shared/activation-code.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -20,7 +21,7 @@ async function redeem(action: string, values: Record<string, string>) {
   const t = await r.text();
   try {
     const p = JSON.parse(t);
-    if (p.status !== "success") return { ...p, error: p.msg || "Không thể xử lý code" };
+    if (p.status !== "success") return { error: "Không thể xử lý yêu cầu, vui lòng thử lại hoặc liên hệ hỗ trợ" };
     return p;
   } catch { return { error: "Máy chủ kích hoạt đang gặp sự cố, vui lòng thử lại sau" }; }
 }
@@ -30,25 +31,59 @@ Deno.serve(async (req) => {
   try {
     const auth = req.headers.get("Authorization");
     if (!auth) return json({ error: "Cần đăng nhập" }, 401);
-    const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, { global: { headers: { Authorization: auth } } });
+    const url = Deno.env.get("SUPABASE_URL");
+    const anon = Deno.env.get("SUPABASE_ANON_KEY");
+    const service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    if (!url || !anon || !service) return json({ error: "Hệ thống chưa sẵn sàng" }, 503);
+    const sb = createClient(url, anon, { global: { headers: { Authorization: auth } } });
+    const admin = createClient(url, service);
     const { data: { user } } = await sb.auth.getUser();
     if (!user) return json({ error: "Cần đăng nhập" }, 401);
     const b = await req.json().catch(() => ({}));
-    const code = String(b.code ?? "").trim().slice(0, 128);
+    const alias = String(b.code ?? "").trim().toUpperCase();
+    if (b.action === 'queue') {
+      const response = await redeem('list_requests', { limit: '100' });
+      if (response.error) return json(response);
+      const body = response.data ?? response;
+      const rawRows = Array.isArray(body) ? body : body.requests ?? response.requests ?? [];
+      const rows = Array.isArray(rawRows) ? rawRows.filter((item: any) => item && ['waiting', 'running', 'completed', 'failed'].includes(item.status)) : [];
+      const { data: owned } = await admin.from('ugphone_code_mappings').select('public_code,request_id,shop_stock_items!inner(sold_to,status)').eq('shop_stock_items.sold_to', user.id).eq('shop_stock_items.status', 'sold');
+      const mine = new Map((owned ?? []).filter(item => item.request_id).map(item => [item.request_id, item.public_code]));
+      return json({ data: { waiting: rows.filter((item: any) => item.status === 'waiting').length, running: rows.filter((item: any) => item.status === 'running').length, requests: rows.filter((item: any) => mine.has(item.request_id)).map((item: any) => ({ code: mine.get(item.request_id), status: item.status, queue_position: item.queue_position ?? item.position ?? null })) } });
+    }
+    const { data: foundMapping } = isPublicCode(alias) ? await admin.from('ugphone_code_mappings').select('id,stock_item_id,supplier_code,request_id').eq('public_code', alias).maybeSingle() : { data: null };
+    let mapping: { id: string | null; stock_item_id: string; supplier_code: string; request_id: string | null } | null = foundMapping;
+    // Preserve activation for already settled purchases without modifying their stock or orders.
+    if (!isPublicCode(alias) && alias.length <= 128) {
+      const { data: legacy } = await admin.from('shop_stock_items').select('id,credentials').eq('sold_to', user.id).eq('status', 'sold').eq('credentials', String(b.code ?? '').trim()).limit(1).maybeSingle();
+      if (legacy) mapping = { id: null, stock_item_id: legacy.id, supplier_code: legacy.credentials, request_id: b.request_id ? String(b.request_id).slice(0, 64) : null };
+    }
+    const { data: stock } = mapping ? await admin.from('shop_stock_items').select('sold_to,status').eq('id', mapping.stock_item_id).maybeSingle() : { data: null };
+    if (!mapping || !ownsSoldCode(stock, user.id)) return json({ error: "Mã không hợp lệ hoặc không thuộc đơn hàng của bạn" }, 403);
+    const code = mapping.supplier_code;
+    const respond = async (value: any) => {
+      const requestId = value?.data?.request_id ?? value?.request_id;
+      if (requestId && mapping.id) {
+        const { error } = await admin.from('ugphone_code_mappings').update({ request_id: String(requestId) }).eq('id', mapping.id);
+        if (error) return json({ error: 'Không thể ghi nhận yêu cầu; vui lòng tra cứu lại sau' }, 500);
+      }
+      return json(redactSupplierCode(value, code, isPublicCode(alias) ? alias : 'Mã đơn hàng cũ'));
+    };
 
     if (b.action === "redeem") {
       if (!code) return json({ error: "Vui lòng nhập code" }, 400);
       const r = await redeem("submit_code", { code });
-      if (r.error) { const l = await redeem("lookup_code", { code }); if (!l.error) return json(l); }
-      return json(r);
+      if (r.error) { const l = await redeem("lookup_code", { code }); if (!l.error) return respond(l); }
+      return respond(r);
     }
     if (b.action === "lookup") {
       if (!code) return json({ error: "Vui lòng nhập code" }, 400);
-      return json(await redeem("lookup_code", { code }));
+      return respond(await redeem("lookup_code", { code }));
     }
     if (b.action === "status") {
       if (!code || !b.request_id) return json({ error: "Thiếu dữ liệu" }, 400);
-      return json(await redeem("check_status", { code, request_id: String(b.request_id).slice(0, 64) }));
+      if (!mapping.request_id || String(b.request_id) !== mapping.request_id) return json({ error: "Yêu cầu không hợp lệ" }, 400);
+      return respond(await redeem("check_status", { code, request_id: mapping.request_id }));
     }
     if (b.action === "buy") {
       const server = String(b.server ?? "");
@@ -58,11 +93,11 @@ Deno.serve(async (req) => {
       if (!data || typeof data !== "object") return json({ error: "Dữ liệu không hợp lệ" }, 400);
       const r = await fetch(BUY, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ server, data }) });
       const t = await r.text();
-      try { return json(JSON.parse(t)); } catch { return json({ error: "Máy chủ đang gặp sự cố, vui lòng thử lại sau" }); }
+      try { return respond(JSON.parse(t)); } catch { return json({ error: "Máy chủ đang gặp sự cố, vui lòng thử lại sau" }); }
     }
     return json({ error: "Unknown action" }, 400);
   } catch (e) {
-    console.error(e);
+    console.error("Activation request failed");
     return json({ error: "Hệ thống đang gặp sự cố, vui lòng thử lại sau" }, 500);
   }
 });

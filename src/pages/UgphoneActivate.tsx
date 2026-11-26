@@ -1,11 +1,12 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import UserLayout from '@/components/UserLayout';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from 'sonner';
-import { Smartphone, Loader2 } from 'lucide-react';
+import { Smartphone, Loader2, RefreshCw, Upload, Copy } from 'lucide-react';
+import { classifyTrial, splitTrialRecords, type TrialRecord } from '@/lib/trial-check';
 
 const SERVERS = [
   { name: 'Singapore', flag: '🇸🇬' }, { name: 'Hong Kong', flag: '🇭🇰' }, { name: 'Japan', flag: '🇯🇵' },
@@ -27,6 +28,28 @@ export default function UgphoneActivate() {
   const [storage, setStorage] = useState('');
   const [server, setServer] = useState('');
   const [result, setResult] = useState<{ ok: boolean; msg: string } | null>(null);
+  const [view, setView] = useState<'activate' | 'lookup' | 'queue' | 'trial'>('activate');
+  const [queue, setQueue] = useState<{ waiting: number; running: number; requests: { code: string; status: string; queue_position: number | null }[] } | null>(null);
+  const [trialInput, setTrialInput] = useState('');
+  const [trials, setTrials] = useState<TrialRecord[]>([]);
+  const fileInput = useRef<HTMLInputElement>(null);
+
+  const loadQueue = async () => {
+    setBusy(true);
+    try {
+      const r = await call({ action: 'queue' });
+      if (errMsg(r)) throw new Error(errMsg(r));
+      setQueue(pickData(r));
+    } catch (e) { toast.error((e as Error).message); }
+    finally { setBusy(false); }
+  };
+
+  const copyTrials = async (status: 'live' | 'die') => {
+    try {
+      await navigator.clipboard.writeText(trials.filter(item => item.status === status).map(item => item.raw).join('\n'));
+      toast.success('Đã copy!');
+    } catch { toast.error('Không thể copy dữ liệu'); }
+  };
 
   const finish = (d: any) => {
     const ls = d?.local_storage ?? d?.data?.local_storage ?? d?.result?.local_storage;
@@ -77,7 +100,7 @@ export default function UgphoneActivate() {
     if (!server) return toast.error('Vui lòng chọn server');
     setBusy(true); setResult(null);
     try {
-      const r = await call({ action: 'buy', server, data: storage });
+      const r = await call({ action: 'buy', code: code.trim(), server, data: storage });
       const ok = r?.code === 0 || r?.status === 'success' || /thành công|success/i.test(r?.message ?? '');
       setResult({ ok: ok && !r?.error, msg: r?.error || r?.message || (ok ? `Lấy máy thành công ở server ${server}! Kiểm tra trang UGPhone của bạn.` : 'Lấy máy thất bại, vui lòng thử lại') });
     } catch (e) { setResult({ ok: false, msg: (e as Error).message }); }
@@ -89,29 +112,49 @@ export default function UgphoneActivate() {
       <div className="max-w-2xl mx-auto space-y-6">
         <h1 className="font-heading text-3xl sm:text-4xl text-gradient-sakura tracking-wider text-center">KÍCH HOẠT UGPHONE</h1>
 
-        <div className="glass-sakura glow-border-sakura rounded-3xl p-6 space-y-3">
-          <h2 className="font-heading tracking-wider flex items-center gap-2"><Smartphone className="w-5 h-5 text-sakura" /> BƯỚC 1: NHẬP CODE</h2>
-          <p className="text-xs text-muted-foreground font-anime">Dán code Ugphone 4H bạn nhận được trong mục Đơn hàng. Code đã kích hoạt rồi thì bấm "Tra cứu" để xem lại kết quả.</p>
-          <div className="flex gap-2">
-            <Input value={code} onChange={e => setCode(e.target.value)} placeholder="Nhập code..." maxLength={128} className="bg-muted/50 rounded-xl font-semibold" />
-            <Button onClick={activate} disabled={busy} className="bg-gradient-sakura text-primary-foreground rounded-xl">
-              {busy && !storage ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Kích hoạt'}
-            </Button>
-            <Button onClick={lookup} disabled={busy} variant="outline" className="rounded-xl">Tra cứu</Button>
-          </div>
-          {step && <p className="text-sm font-anime text-sakura">{step}</p>}
+        <div role="tablist" aria-label="UGPhone" className="grid grid-cols-2 gap-2">
+          {([{ id: 'activate', label: 'Kích hoạt' }, { id: 'lookup', label: 'Tra cứu kết quả' }, { id: 'queue', label: 'Hàng đợi' }, { id: 'trial', label: 'Check Live Trial 4H' }] as const).map(tab => (
+            <Button key={tab.id} role="tab" aria-selected={view === tab.id} disabled={busy} variant={view === tab.id ? 'default' : 'outline'} className="h-auto min-h-10 whitespace-normal" onClick={() => { setView(tab.id); setStep(''); if (tab.id === 'queue') void loadQueue(); }}>{tab.label}</Button>
+          ))}
         </div>
 
-        {storage && (
-          <div className="glass rounded-3xl p-6 space-y-4">
+        {(view === 'activate' || view === 'lookup') && <section className="py-4 space-y-3">
+          <h2 className="font-heading flex items-center gap-2"><Smartphone className="w-5 h-5 text-sakura" /> {view === 'activate' ? 'KÍCH HOẠT' : 'TRA CỨU KẾT QUẢ'}</h2>
+          <div className="flex flex-col sm:flex-row gap-2">
+            <Input aria-label="Mã MR" value={code} onChange={e => setCode(e.target.value)} placeholder="MR-123-456" maxLength={128} disabled={busy} className="bg-muted/50 font-semibold" />
+            {view === 'activate' ? <Button onClick={activate} disabled={busy} className="bg-gradient-sakura text-primary-foreground">
+              {busy && !storage ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Kích hoạt'}
+            </Button> : <Button onClick={lookup} disabled={busy} variant="outline">{busy ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Tra cứu kết quả'}</Button>}
+          </div>
+          {step && <p className="text-sm font-anime text-sakura">{step}</p>}
+        </section>}
+
+        {view === 'queue' && <section className="py-4 space-y-4">
+          <div className="flex items-center justify-between gap-2"><h2 className="font-heading">HÀNG ĐỢI</h2><Button variant="outline" size="icon" aria-label="Làm mới hàng đợi" title="Làm mới hàng đợi" disabled={busy} onClick={loadQueue}><RefreshCw className={`w-4 h-4 ${busy ? 'animate-spin' : ''}`} /></Button></div>
+          {queue && <>
+            <p className="text-sm text-muted-foreground">{queue.waiting} đang chờ · {queue.running} đang xử lý</p>
+            {queue.requests.length ? queue.requests.map(item => <div key={item.code} className="flex flex-wrap justify-between gap-2 border-b border-border py-3"><span className="font-mono">{item.code}</span><span>{({ waiting: 'Đang chờ', running: 'Đang xử lý', completed: 'Hoàn thành', failed: 'Thất bại' } as Record<string, string>)[item.status] ?? item.status}{item.queue_position ? ` · #${item.queue_position}` : ''}</span></div>) : <p className="text-sm text-muted-foreground">Bạn chưa có mã trong hàng đợi.</p>}
+          </>}
+        </section>}
+
+        {view === 'trial' && <section className="py-4 space-y-4">
+          <h2 className="font-heading">CHECK LIVE TRIAL 4H</h2>
+          <Textarea aria-label="LocalStorage Trial 4H" value={trialInput} onChange={e => setTrialInput(e.target.value)} rows={8} placeholder="LocalStorage" className="font-mono text-xs" />
+          <input ref={fileInput} type="file" accept=".txt,.json" className="hidden" onChange={async e => { const file = e.target.files?.[0]; if (file) { if (file.size > 5 * 1024 * 1024) { toast.error('File tối đa 5 MB'); return; } setTrialInput(await file.text()); setTrials([]); } e.target.value = ''; }} />
+          <div className="flex flex-wrap gap-2"><Button variant="outline" onClick={() => fileInput.current?.click()}><Upload className="w-4 h-4 mr-2" />Chọn file TXT</Button><Button disabled={!trialInput.trim()} onClick={() => { const now = Date.now(); setTrials(splitTrialRecords(trialInput).map(raw => classifyTrial(raw, now))); }}>Phân loại Live / Die</Button></div>
+          {trials.length > 0 && <div className="space-y-4">{(['live', 'die'] as const).map(status => <div key={status} className="space-y-2"><div className="flex justify-between items-center"><h3 className="font-heading">{status.toUpperCase()} · {trials.filter(item => item.status === status).length}</h3><Button variant="ghost" size="icon" aria-label={`Copy ${status}`} title={`Copy ${status}`} disabled={!trials.some(item => item.status === status)} onClick={() => void copyTrials(status)}><Copy className="w-4 h-4" /></Button></div><Textarea readOnly aria-label={`Kết quả ${status}`} rows={4} value={trials.filter(item => item.status === status).map(item => item.raw).join('\n')} className="font-mono text-xs" />{status === 'die' && trials.filter(item => item.status === status).map((item, index) => <p key={index} className="text-xs text-destructive">#{index + 1}: {item.reason}</p>)}</div>)}</div>}
+        </section>}
+
+        {storage && (view === 'activate' || view === 'lookup') && (
+          <section className="py-6 space-y-4">
             <h2 className="font-heading tracking-wider">BƯỚC 2: CHỌN SERVER & LẤY MÁY</h2>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
               {SERVERS.map(s => (
-                <button key={s.name} onClick={() => setServer(s.name)}
-                  className={`rounded-2xl p-4 text-left border transition-all ${server === s.name ? 'glass-sakura glow-border-sakura border-primary' : 'border-border/50 hover:bg-muted/50'}`}>
+                <Button key={s.name} variant="outline" disabled={busy} onClick={() => setServer(s.name)}
+                  className={`h-auto flex-col items-start p-4 text-left border transition-all ${server === s.name ? 'glass-sakura glow-border-sakura border-primary' : 'border-border/50 hover:bg-muted/50'}`}>
                   <div className="text-2xl">{s.flag}</div>
                   <div className="text-sm font-medium mt-1">{s.name}</div>
-                </button>
+                </Button>
               ))}
             </div>
             <details>
@@ -122,7 +165,7 @@ export default function UgphoneActivate() {
               {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : server ? `Lấy máy ở ${server}` : 'Chọn server trước'}
             </Button>
             {result && <p className={`text-sm font-anime ${result.ok ? 'text-sakura' : 'text-destructive'}`}>{result.ok ? '🎉 ' : '❌ '}{result.msg}</p>}
-          </div>
+          </section>
         )}
       </div>
     </UserLayout>

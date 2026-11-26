@@ -763,6 +763,41 @@ export type Database = {
         }
         Relationships: []
       }
+      ugphone_code_mappings: {
+        Row: {
+          created_at: string
+          id: string
+          public_code: string
+          request_id: string | null
+          stock_item_id: string
+          supplier_code: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          public_code: string
+          request_id?: string | null
+          stock_item_id: string
+          supplier_code: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          public_code?: string
+          request_id?: string | null
+          stock_item_id?: string
+          supplier_code?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ugphone_code_mappings_stock_item_id_fkey"
+            columns: ["stock_item_id"]
+            isOneToOne: true
+            referencedRelation: "shop_stock_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_achievements: {
         Row: {
           achievement_id: string

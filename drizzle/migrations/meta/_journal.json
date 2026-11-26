@@ -1,5 +1,20 @@
 {
   "version": "7",
   "dialect": "postgresql",
-  "entries": []
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1795680794256,
+      "tag": "0000_private_activation_codes",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795680948246,
+      "tag": "0001_restrict_activation_mapping_grants",
+      "breakpoints": true
+    }
+  ]
 }

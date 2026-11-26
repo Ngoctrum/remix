@@ -1,3 +1,7 @@
-- [ ] Update requested integration secrets (waiting for secure entry).
+- [x] Leave integration secrets unchanged as requested; activation must not require a Hanami key.
 - [x] Verify the reported mobile hook error is absent in the current successful preview.
 - [x] Create the requested administrator account and verify sign-in and administrator access.
+- [x] Add activation, result lookup, queue, and Check Live Trial 4H options.
+- [x] Replace purchased supplier codes with private owner-bound MR-###-### codes and resolve them only on the server.
+- [x] Test code privacy, database stock wrapping, signed-in queue, trial classification, and invalid-code rejection.
+- [ ] Verify a real supplier purchase through completed remote activation (blocked: a valid purchased supplier code and working ShopCloudPhone account are needed; no paid supplier purchase was made).

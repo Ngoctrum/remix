@@ -160,7 +160,7 @@ export default function ShopOrders() {
                             size="sm"
                             variant="ghost"
                             className="h-7 text-xs"
-                            onClick={() => copyCredentials(order.shop_stock_items!.credentials)}
+                            onClick={() => { if (order.shop_stock_items?.credentials) copyCredentials(order.shop_stock_items.credentials); }}
                           >
                             <Copy className="w-3 h-3" />
                           </Button>
