@@ -3,7 +3,7 @@ export const ACTIVE_ACTIVATION_STATUSES = ['submitted', 'waiting', 'running'] as
 export function activationState(value: any): string {
   const data = value?.data ?? value;
   if (data?.local_storage || data?.result?.local_storage) return 'completed';
-  const state = data?.status;
+  const state = data?.request_status ?? data?.status;
   if (state === 'processing' || state === 'running') return 'running';
   if (['submitted', 'waiting', 'completed', 'failed'].includes(state)) return state;
   return value?.error ? 'failed' : 'unknown';
@@ -14,23 +14,28 @@ export function nextActivationState(previous: string | undefined, next: string):
   return next;
 }
 
+export function deviceSucceeded(value: any): boolean {
+  if (!value || value.error || value.success === false) return false;
+  return value.success === true || value.code === 0 || value.status === 'success';
+}
+
 export async function saveActivation(admin: any, details: { userId: string; stockId: string; publicCode: string; action: string; value: any; server?: string }) {
   const { data: previous, error: readError } = await admin.from('ugphone_activations').select('status,device_status,server').eq('stock_item_id', details.stockId).eq('user_id', details.userId).maybeSingle();
   if (readError) throw new Error('Cannot read activation tracking');
   const { data: order } = await admin.from('shop_orders').select('id').eq('stock_item_id', details.stockId).eq('user_id', details.userId).order('created_at', { ascending: false }).limit(1).maybeSingle();
   const data = details.value?.data ?? details.value;
   const isDevice = details.action === 'buy';
-  const deviceOk = !details.value?.error && (details.value?.code === 0 || details.value?.status === 'success');
+  const deviceOk = deviceSucceeded(details.value);
   const position = Number(data?.queue_position ?? data?.position);
   const status = isDevice ? previous?.status ?? (deviceOk ? 'completed' : 'unknown') : nextActivationState(previous?.status, activationState(details.value));
-  const deviceStatus = isDevice ? deviceOk ? 'ready' : 'failed' : previous?.device_status ?? null;
+  const deviceStatus = previous?.device_status === 'ready' ? 'ready' : isDevice ? deviceOk ? 'ready' : 'failed' : previous?.device_status ?? null;
   const { error } = await admin.from('ugphone_activations').upsert({
     user_id: details.userId, stock_item_id: details.stockId, order_id: order?.id ?? null,
     public_code: details.publicCode, status,
     queue_position: Number.isInteger(position) && position > 0 ? position : null,
     device_status: deviceStatus,
-    server: isDevice ? details.server ?? null : previous?.server ?? null,
-    last_error: details.value?.error || status === 'failed' || (isDevice && !deviceOk) ? 'Chưa xử lý thành công. Bạn có thể mô tả lỗi để nhận hỗ trợ.' : null,
+    server: previous?.device_status === 'ready' ? previous.server : isDevice ? details.server ?? null : previous?.server ?? null,
+    last_error: deviceStatus === 'ready' ? null : details.value?.error || status === 'failed' || (isDevice && !deviceOk) ? 'Chưa xử lý thành công. Bạn có thể mô tả lỗi để nhận hỗ trợ.' : null,
     updated_at: new Date().toISOString(),
   }, { onConflict: 'stock_item_id' });
   if (error) throw new Error('Cannot save activation tracking');

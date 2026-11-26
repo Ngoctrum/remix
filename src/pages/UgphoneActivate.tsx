@@ -96,6 +96,7 @@ export default function UgphoneActivate() {
       const r = await call({ action: 'lookup', code: code.trim() });
       const e = errMsg(r); if (e) throw new Error(e);
       const d = pickData(r);
+      if (r?.tracking?.device_status === 'ready') setResult({ ok: true, msg: 'Máy đã được lấy thành công.' });
       if (!finish(d)) {
         if (d?.status === 'failed') setStep('❌ Code này xử lý thất bại, vui lòng liên hệ hỗ trợ.');
         else if (d?.status === 'waiting' || d?.status === 'processing' || d?.status === 'running') setStep(`⏳ Code đang được xử lý${d.queue_position ? ` (vị trí ${d.queue_position})` : ''}, tra cứu lại sau ít phút.`);
@@ -103,6 +104,11 @@ export default function UgphoneActivate() {
       }
     } catch (e) { setStep(''); toast.error((e as Error).message); }
     setBusy(false);
+  };
+
+  const copyLogin = async () => {
+    try { await navigator.clipboard.writeText(storage); toast.success('Đã copy dữ liệu đăng nhập'); }
+    catch { toast.error('Không thể copy dữ liệu đăng nhập'); }
   };
 
   const buy = async () => {
@@ -173,10 +179,14 @@ export default function UgphoneActivate() {
               <summary className="text-xs text-muted-foreground cursor-pointer">Xem dữ liệu tài khoản</summary>
               <Textarea readOnly value={storage} rows={6} className="mt-2 text-xs font-mono bg-muted/50" />
             </details>
-            <Button onClick={buy} disabled={busy || !server} className="w-full bg-gradient-sakura text-primary-foreground rounded-xl">
+            <Button onClick={buy} disabled={busy || !server || result?.ok === true} className="w-full bg-gradient-sakura text-primary-foreground rounded-xl">
               {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : server ? `Lấy máy ở ${server}` : 'Chọn server trước'}
             </Button>
             {result && <p className={`text-sm font-anime ${result.ok ? 'text-sakura' : 'text-destructive'}`}>{result.ok ? '🎉 ' : '❌ '}{result.msg}</p>}
+            {result?.ok && <div className="space-y-2">
+              <div className="flex items-center justify-between gap-2"><h3 className="font-heading">DỮ LIỆU ĐĂNG NHẬP UGPHONE</h3><Button variant="outline" size="icon" aria-label="Copy dữ liệu đăng nhập" title="Copy dữ liệu đăng nhập" onClick={copyLogin}><Copy className="w-4 h-4" /></Button></div>
+              <Textarea readOnly aria-label="Dữ liệu đăng nhập UGPhone" value={storage} rows={6} className="text-xs font-mono bg-muted/50" />
+            </div>}
           </section>
         )}
       </div>

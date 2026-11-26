@@ -1,15 +1,15 @@
 - [x] Leave integration secrets unchanged as requested; activation must not require a Hanami key.
-- [ ] Assign the supplied unused supplier code to an admin test order, run the real activation/device flow, and fix observed errors without changing settled orders.
-- [x] Replace UGPhone product descriptions with the requested activation instructions and preserve them during supplier sync; verified stored content and deployed sync function (signed-in page not checked).
+- [x] Assign the supplied unused supplier code to an admin test order and verify real activation, Singapore device creation, copied login data, lookup recovery, queue, history, order tracking, privacy, and mobile layout; fix provider request_status and success flags without changing previous orders.
+- [x] Replace UGPhone product descriptions with the requested activation instructions and preserve them during supplier sync; verified stored content, deployed sync function, and signed-in product page.
 - [x] Add an admin-only ShopCloudPhone connection check and safe errors for missing credentials, empty responses, and provider failures.
-- [ ] Verify ShopCloudPhone account connectivity from the signed-in admin page (blocked: no current authorized administrator session).
+- [x] Verify ShopCloudPhone account connectivity from the signed-in admin settings page.
 - [x] Verify the reported mobile hook error is absent in the current successful preview.
 - [x] Create the requested administrator account and verify sign-in and administrator access.
 - [x] Add activation, result lookup, queue, and Check Live Trial 4H options.
 - [x] Replace purchased supplier codes with private owner-bound MR-###-### codes and resolve them only on the server.
 - [x] Test code privacy, database stock wrapping, signed-in queue, trial classification, and invalid-code rejection.
-- [ ] Verify a real supplier purchase through completed remote activation (blocked: a valid purchased supplier code and working ShopCloudPhone account are needed; no paid supplier purchase was made).
+- [ ] Verify a newly charged supplier purchase end-to-end (blocked: authorization to spend money on an additional supplier code; supplied externally purchased code was activated successfully).
 - [x] Add user-facing AI activation-error assistance through AI Gateway and verify a signed-in Vietnamese response.
 - [x] Record private activation history and show processing status alongside orders.
 - [x] Verify signed-in history loading, AI response streaming, and desktop/mobile overflow checks; run status and privacy tests.
-- [ ] Verify nonempty activation history and linked order tracking with a real owned activation (blocked: no real activation supplied; temporary test account creation was declined).
+- [x] Verify nonempty activation history and linked order tracking with the real owned admin activation.

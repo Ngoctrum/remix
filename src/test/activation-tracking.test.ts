@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { activationState, nextActivationState, sanitizeActivationDescription, gatewayFailure, saveActivation } from '../../supabase/functions/_shared/activation-tracking';
+import { activationState, nextActivationState, deviceSucceeded, sanitizeActivationDescription, gatewayFailure, saveActivation } from '../../supabase/functions/_shared/activation-tracking';
 import { consumeSupportStream } from '../lib/activation-support';
 
 describe('activation tracking', () => {
@@ -12,6 +12,15 @@ describe('activation tracking', () => {
   it('does not downgrade an already completed activation', () => {
     expect(nextActivationState('completed', 'failed')).toBe('completed');
     expect(nextActivationState('waiting', 'running')).toBe('running');
+  });
+  it('recognizes the real submit response request_status instead of the success envelope', () => {
+    expect(activationState({ status: 'success', request_id: 'request-1', request_status: 'waiting' })).toBe('waiting');
+  });
+  it('accepts explicit device success and rejects explicit failure', () => {
+    expect(deviceSucceeded({ success: true, message: 'Device created' })).toBe(true);
+    expect(deviceSucceeded({ success: false, code: 0 })).toBe(false);
+    expect(deviceSucceeded({ status: 'success', error: 'Rejected' })).toBe(false);
+    expect(deviceSucceeded({ message: 'Not successful' })).toBe(false);
   });
   it('stores owner-linked tracking without changing purchase settlement', async () => {
     const writes: { table: string; row: any }[] = [];
@@ -29,6 +38,20 @@ describe('activation tracking', () => {
     expect(writes[0].row.user_id).toBe('buyer-1');
     expect(writes[0].row.order_id).toBe('order-1');
     expect(writes[0].row.public_code).toBe('MR-123-456');
+  });
+  it('preserves a ready device after a later rejected attempt', async () => {
+    let saved: any;
+    const admin = { from: (table: string) => {
+      const query = { select: () => query, eq: () => query, order: () => query, limit: () => query,
+        maybeSingle: async () => ({ data: table === 'shop_orders' ? { id: 'order-1' } : { status: 'completed', device_status: 'ready', server: 'Singapore' }, error: null }),
+        upsert: async (row: any) => { saved = row; return { error: null }; },
+      };
+      return query;
+    } };
+    const result = await saveActivation(admin, { userId: 'buyer-1', stockId: 'stock-1', publicCode: 'MR-123-456', action: 'status', value: { error: 'Temporary provider failure' } });
+    expect(result).toEqual({ status: 'completed', device_status: 'ready' });
+    expect(saved.server).toBe('Singapore');
+    expect(saved.last_error).toBeNull();
   });
   it('removes supplier codes, account details, and public aliases before AI analysis', () => {
     const description = 'MR-123-456 UGFFKL97EYHTUEDIQZXQSLG7T4YY3H78X73APJL7BWH0FYLUEJ test@example.com password=private-test-value';

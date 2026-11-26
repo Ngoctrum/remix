@@ -109,6 +109,9 @@ Deno.serve(async (req) => {
       return respond(await redeem("check_status", { code, request_id: mapping.request_id }));
     }
     if (b.action === "buy") {
+      const { data: existingDevice, error: deviceReadError } = await admin.from('ugphone_activations').select('status,device_status').eq('stock_item_id', resolved.stock_item_id).eq('user_id', user.id).maybeSingle();
+      if (deviceReadError) return json({ error: 'Chưa kiểm tra được trạng thái máy. Vui lòng thử lại.' }, 503);
+      if (existingDevice?.device_status === 'ready') return json({ success: true, message: 'Máy đã được lấy thành công.', tracking: { status: existingDevice.status, device_status: 'ready' } });
       const server = String(b.server ?? "");
       if (!SERVERS.includes(server)) return json({ error: "Server không hợp lệ" }, 400);
       let data = b.data;
