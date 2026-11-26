@@ -1,5 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.4";
 import { isPublicCode, ownsSoldCode, redactSupplierCode } from "../_shared/activation-code.ts";
+import { adminOrderRequests } from '../_shared/admin-order-requests.ts';
 import { ACTIVE_ACTIVATION_STATUSES, saveActivation } from '../_shared/activation-tracking.ts';
 import { z } from 'npm:zod@3';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
@@ -38,9 +39,13 @@ Deno.serve(async (req) => {
     const admin = createClient(url, service);
     const { data: { user } } = await sb.auth.getUser();
     if (!user) return json({ error: "Cần đăng nhập" }, 401);
-    const parsed = z.object({ action: z.enum(['queue', 'refresh_history', 'redeem', 'lookup', 'status', 'buy']), code: z.string().max(128).optional(), request_id: z.string().max(64).optional(), server: z.string().max(32).optional(), data: z.unknown().optional() }).safeParse(await req.json().catch(() => null));
+    const parsed = z.object({ action: z.enum(['admin_order_requests', 'queue', 'refresh_history', 'redeem', 'lookup', 'status', 'buy']), order_ids: z.array(z.string().uuid()).max(100).optional(), code: z.string().max(128).optional(), request_id: z.string().max(64).optional(), server: z.string().max(32).optional(), data: z.unknown().optional() }).safeParse(await req.json().catch(() => null));
     if (!parsed.success) return json({ error: 'Yêu cầu kích hoạt không hợp lệ' }, 400);
     const b = parsed.data;
+    if (b.action === 'admin_order_requests') {
+      const result = await adminOrderRequests(sb, admin, user.id, b.order_ids ?? []);
+      return json(result.body, result.status);
+    }
     if (b.action === 'refresh_history') {
       const { data: active, error } = await admin.from('ugphone_activations').select('stock_item_id,public_code').eq('user_id', user.id).in('status', [...ACTIVE_ACTIVATION_STATUSES]).order('updated_at', { ascending: true }).limit(20);
       if (error) return json({ error: 'Không thể đọc lịch sử kích hoạt' }, 500);

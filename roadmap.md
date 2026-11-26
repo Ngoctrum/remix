@@ -1,4 +1,5 @@
 - [x] Leave integration secrets unchanged as requested; activation must not require a Hanami key.
+- [x] Show copyable activation Request IDs on admin orders through an admin-only read; verified the real completed order, clipboard, mobile fit, and access/privacy tests.
 - [x] Assign the supplied unused supplier code to an admin test order and verify real activation, Singapore device creation, copied login data, lookup recovery, queue, history, order tracking, privacy, and mobile layout; fix provider request_status and success flags without changing previous orders.
 - [x] Replace UGPhone product descriptions with the requested activation instructions and preserve them during supplier sync; verified stored content, deployed sync function, and signed-in product page.
 - [x] Add an admin-only ShopCloudPhone connection check and safe errors for missing credentials, empty responses, and provider failures.

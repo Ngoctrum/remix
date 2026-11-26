@@ -14,7 +14,7 @@ import {
 } from '@/components/ui/select';
 import {
   ShoppingBag, Plus, Trash2, Edit, Package, Tag, BarChart3,
-  Loader2, RefreshCw, Upload, Zap, Gift, ShoppingCart, ArrowUpDown
+  Loader2, RefreshCw, Upload, Zap, Gift, ShoppingCart, ArrowUpDown, Copy
 } from 'lucide-react';
 
 export default function AdminShop() {
@@ -441,18 +441,33 @@ function ProductsTab() {
 function OrdersTab() {
   const [orders, setOrders] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [requestIds, setRequestIds] = useState<Record<string, string | null>>({});
+  const [requestError, setRequestError] = useState('');
 
   useEffect(() => { fetchOrders(); }, []);
 
   const fetchOrders = async () => {
     setLoading(true);
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from('shop_orders')
       .select('*, shop_products(name)')
       .order('created_at', { ascending: false })
       .limit(100);
     setOrders(data ?? []);
+    setRequestIds({});
+    setRequestError('');
+    if (error) toast.error('Không tải được đơn hàng');
+    if (data?.length) {
+      const { data: requests, error: readError } = await supabase.functions.invoke('ugphone', { body: { action: 'admin_order_requests', order_ids: data.map(order => order.id) } });
+      if (readError || requests?.error) setRequestError('Không tải được Request ID. Vui lòng thử làm mới.');
+      else setRequestIds(Object.fromEntries((requests?.orders ?? []).map((order: { order_id: string; request_id: string | null }) => [order.order_id, order.request_id])));
+    }
     setLoading(false);
+  };
+
+  const copyRequest = async (requestId: string) => {
+    try { await navigator.clipboard.writeText(requestId); toast.success('Đã copy Request ID'); }
+    catch { toast.error('Không thể copy Request ID'); }
   };
 
   const refundOrder = async (orderId: string) => {
@@ -486,6 +501,11 @@ function OrdersTab() {
             <span>{o.coins_paid} coin</span>
             <span>{new Date(o.created_at).toLocaleDateString('vi-VN')}</span>
           </div>
+          {/ug\s*phone/i.test(o.shop_products?.name ?? '') && <div className="flex items-center gap-2 pt-2 min-w-0">
+            <span className="text-xs text-muted-foreground shrink-0">Request ID:</span>
+            <span className="font-mono text-xs break-all min-w-0">{requestIds[o.id] || (requestError ? 'Không tải được' : 'Chưa có Request ID')}</span>
+            {requestIds[o.id] && <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0" aria-label={`Copy Request ID đơn ${o.id.slice(0, 8)}`} title="Copy Request ID" onClick={() => { const id = requestIds[o.id]; if (id) void copyRequest(id); }}><Copy className="h-4 w-4" /></Button>}
+          </div>}
           {o.status === 'completed' && (
             <Button size="sm" variant="outline" className="text-[10px] h-7 text-destructive" onClick={() => refundOrder(o.id)}>
               Hoàn tiền
@@ -493,6 +513,7 @@ function OrdersTab() {
           )}
         </div>
       ))}
+      {requestError && <p role="alert" className="text-sm text-destructive">{requestError}</p>}
       {orders.length === 0 && <p className="text-center text-muted-foreground text-sm py-8">Chưa có đơn hàng</p>}
     </div>
   );

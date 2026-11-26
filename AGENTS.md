@@ -8,3 +8,4 @@
 - Normalize provider request_status and explicit device success flags in shared tracking; reject repeat provider purchases after a device is ready so activation, lookup, history, and orders agree.
 - Keep AI activation support denials in a service-only access-state table; reloads and repeated submissions must not replay a blocked provider call.
 - Validate ShopCloudPhone responses through the shared parser and diagnose connectivity with an admin-only catalog read; this avoids purchases during checks and keeps provider error contents private.
+- Admin order Request IDs are read through a server-verified admin action that selects only order links and request IDs; the private supplier mapping retains its service-only grants.
