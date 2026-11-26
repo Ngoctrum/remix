@@ -9,7 +9,7 @@ const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
 const BASE = "https://shopcloudphone.com/api";
-export const DEFAULT_DESC = "Hàng mua có lỗi xin đừng lo lắng, hãy gửi form để được bồi thường.";
+export const DEFAULT_DESC = "Hướng dẫn kích hoạt\n\nKhi bạn mua hàng sẽ có 1 mã code hãy vào trang kích hoạt ugphone dán code kích hoạt đợi 1-5p cho website sử lý khi xong web hiện ra sever muốn chọn để buy phone sau khi buy phone xong bạn website sẽ hiện mã code đã sử lý cho bạn login nhue bình thường";
 
 async function call(path: string, extra: Record<string, string> = {}) {
   const username = Deno.env.get("SHOPCLOUDPHONE_USERNAME") ?? "";
