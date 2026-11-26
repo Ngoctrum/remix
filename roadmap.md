@@ -1,4 +1,5 @@
 - [x] Leave integration secrets unchanged as requested; activation must not require a Hanami key.
+- [ ] Assign the supplied unused supplier code to an admin test order, run the real activation/device flow, and fix observed errors without changing settled orders.
 - [x] Replace UGPhone product descriptions with the requested activation instructions and preserve them during supplier sync; verified stored content and deployed sync function (signed-in page not checked).
 - [x] Add an admin-only ShopCloudPhone connection check and safe errors for missing credentials, empty responses, and provider failures.
 - [ ] Verify ShopCloudPhone account connectivity from the signed-in admin page (blocked: no current authorized administrator session).
