@@ -450,6 +450,27 @@ export type Database = {
         }
         Relationships: []
       }
+      shop_api_settings: {
+        Row: {
+          key: string
+          updated_at: string
+          updated_by: string | null
+          value: string
+        }
+        Insert: {
+          key: string
+          updated_at?: string
+          updated_by?: string | null
+          value: string
+        }
+        Update: {
+          key?: string
+          updated_at?: string
+          updated_by?: string | null
+          value?: string
+        }
+        Relationships: []
+      }
       shop_categories: {
         Row: {
           created_at: string
@@ -999,6 +1020,107 @@ export type Database = {
           },
         ]
       }
+      xcloud_plans: {
+        Row: {
+          created_at: string
+          description: string | null
+          id: string
+          is_active: boolean
+          name: string
+          package_code: string
+          price_coins: number
+          rental_hours: number
+          sort_order: number
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          name: string
+          package_code: string
+          price_coins: number
+          rental_hours: number
+          sort_order?: number
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          name?: string
+          package_code?: string
+          price_coins?: number
+          rental_hours?: number
+          sort_order?: number
+        }
+        Relationships: []
+      }
+      xcloud_rentals: {
+        Row: {
+          coins_paid: number
+          created_at: string
+          device_id: string | null
+          device_model: string | null
+          end_time: string | null
+          id: string
+          last_error: string | null
+          package_code: string
+          plan_id: string | null
+          plan_name: string
+          rental_hours: number
+          session_id: string | null
+          share_url: string | null
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          coins_paid: number
+          created_at?: string
+          device_id?: string | null
+          device_model?: string | null
+          end_time?: string | null
+          id?: string
+          last_error?: string | null
+          package_code: string
+          plan_id?: string | null
+          plan_name: string
+          rental_hours: number
+          session_id?: string | null
+          share_url?: string | null
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          coins_paid?: number
+          created_at?: string
+          device_id?: string | null
+          device_model?: string | null
+          end_time?: string | null
+          id?: string
+          last_error?: string | null
+          package_code?: string
+          plan_id?: string | null
+          plan_name?: string
+          rental_hours?: number
+          session_id?: string | null
+          share_url?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "xcloud_rentals_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "xcloud_plans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -1061,6 +1183,11 @@ export type Database = {
         Args: { _ip: string; _link_task_id: string; _user_id: string }
         Returns: Json
       }
+      xcloud_refund: {
+        Args: { _reason: string; _rental_id: string }
+        Returns: boolean
+      }
+      xcloud_reserve: { Args: { _plan_id: string }; Returns: Json }
     }
     Enums: {
       app_role: "admin" | "user"
