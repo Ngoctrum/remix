@@ -142,6 +142,17 @@ export default function Shop() {
           </div>
         )}
 
+        {/* Cloud phone rental */}
+        <button onClick={() => navigate('/xcloud')} className="w-full glass rounded-xl p-4 flex items-center gap-4 text-left hover:glow-border-sakura transition-all">
+          <div className="shrink-0 w-28 h-14 rounded-lg bg-white flex items-center justify-center p-2">
+            <img src="/xcloudphone-logo.svg" alt="XCloudPhone" className="max-h-full max-w-full" />
+          </div>
+          <div className="min-w-0">
+            <h3 className="font-heading">THUÊ CLOUD PHONE</h3>
+            <p className="text-xs text-muted-foreground font-anime">Chọn số giờ, trả coin theo giờ · nhận link điều khiển máy ngay · gia hạn bất cứ lúc nào</p>
+          </div>
+        </button>
+
         {/* Featured */}
         {featured.length > 0 && (
           <div className="space-y-3">

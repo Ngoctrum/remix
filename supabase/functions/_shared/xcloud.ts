@@ -42,3 +42,10 @@ export function providerCode(body: unknown): string | null {
   if (typeof b.message === 'string' && /^[A-Z_]{3,}$/.test(b.message)) return b.message;
   return null;
 }
+
+/** Promotional hours must cover the whole request before any coin is charged. */
+export function freeHoursError(balance: unknown, hours: number): string | null {
+  const left = Math.floor(Number(balance) || 0);
+  if (hours > left) return left > 0 ? `Hệ thống chỉ còn ${left} giờ, không đủ ${hours} giờ. Vui lòng chọn ít giờ hơn.` : 'Hệ thống tạm hết giờ thuê, vui lòng quay lại sau.';
+  return null;
+}

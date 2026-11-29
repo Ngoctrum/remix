@@ -1020,6 +1020,33 @@ export type Database = {
           },
         ]
       }
+      xcloud_config: {
+        Row: {
+          coins_per_hour: number
+          id: boolean
+          is_active: boolean
+          max_hours: number
+          package_code: string
+          updated_at: string
+        }
+        Insert: {
+          coins_per_hour?: number
+          id?: boolean
+          is_active?: boolean
+          max_hours?: number
+          package_code?: string
+          updated_at?: string
+        }
+        Update: {
+          coins_per_hour?: number
+          id?: boolean
+          is_active?: boolean
+          max_hours?: number
+          package_code?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       xcloud_plans: {
         Row: {
           created_at: string
@@ -1063,6 +1090,7 @@ export type Database = {
           device_id: string | null
           device_model: string | null
           end_time: string | null
+          extended_hours: number
           id: string
           last_error: string | null
           package_code: string
@@ -1081,6 +1109,7 @@ export type Database = {
           device_id?: string | null
           device_model?: string | null
           end_time?: string | null
+          extended_hours?: number
           id?: string
           last_error?: string | null
           package_code: string
@@ -1099,6 +1128,7 @@ export type Database = {
           device_id?: string | null
           device_model?: string | null
           end_time?: string | null
+          extended_hours?: number
           id?: string
           last_error?: string | null
           package_code?: string
@@ -1183,11 +1213,20 @@ export type Database = {
         Args: { _ip: string; _link_task_id: string; _user_id: string }
         Returns: Json
       }
+      xcloud_charge_extend: {
+        Args: { _hours: number; _rental_id: string }
+        Returns: Json
+      }
       xcloud_refund: {
         Args: { _reason: string; _rental_id: string }
         Returns: boolean
       }
+      xcloud_refund_extend: {
+        Args: { _amount: number; _user_id: string }
+        Returns: undefined
+      }
       xcloud_reserve: { Args: { _plan_id: string }; Returns: Json }
+      xcloud_reserve_hours: { Args: { _hours: number }; Returns: Json }
     }
     Enums: {
       app_role: "admin" | "user"

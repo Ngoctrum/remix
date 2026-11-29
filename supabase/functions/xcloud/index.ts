@@ -2,7 +2,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { z } from 'npm:zod@3';
 import { getShopSetting } from '../_shared/shop-settings.ts';
-import { XCLOUD_API, XCLOUD_APP, cookieHeader, isShareUrl, providerCode, rentErrorMessage, shareUrl } from '../_shared/xcloud.ts';
+import { XCLOUD_API, XCLOUD_APP, cookieHeader, isShareUrl, providerCode, rentErrorMessage, shareUrl, freeHoursError } from '../_shared/xcloud.ts';
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
@@ -10,6 +10,9 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 const Body = z.discriminatedUnion('action', [
   z.object({ action: z.literal('rent'), plan_id: z.string().uuid() }),
+  z.object({ action: z.literal('availability') }),
+  z.object({ action: z.literal('rent_hours'), hours: z.number().int().min(1).max(720) }),
+  z.object({ action: z.literal('extend'), rental_id: z.string().uuid(), hours: z.number().int().min(1).max(720) }),
   z.object({ action: z.literal('retry_share'), rental_id: z.string().uuid() }),
   z.object({ action: z.literal('admin_overview') }),
   z.object({ action: z.literal('admin_test_login') }),
@@ -80,8 +83,61 @@ Deno.serve(async (req) => {
     const update = (id: string, patch: Record<string, unknown>) =>
       service.from('xcloud_rentals').update({ ...patch, updated_at: new Date().toISOString() }).eq('id', id).select().single();
 
-    if (body.action === 'rent') {
-      const { data: reserved, error } = await client.rpc('xcloud_reserve', { _plan_id: body.plan_id });
+    const freeHoursLeft = async (token: string) => {
+      const me = await api(token, 'GET', '/auth/renters/me');
+      return me.ok ? (me.data?.user?.freeHoursBalance ?? 0) : null;
+    };
+
+    if (body.action === 'availability') {
+      const token = await getShopSetting(service, 'XCLOUDPHONE_API_TOKEN');
+      const left = token ? await freeHoursLeft(token) : null;
+      return json({ hours_left: left === null ? null : Math.floor(Number(left) || 0) });
+    }
+
+    if (body.action === 'extend') {
+      const token = await getShopSetting(service, 'XCLOUDPHONE_API_TOKEN');
+      if (!token) return json({ error: 'Dịch vụ thuê máy chưa được cấu hình.' }, 503);
+      const left = await freeHoursLeft(token);
+      if (left === null) return json({ error: 'Không kiểm tra được giờ còn lại, vui lòng thử lại.' }, 502);
+      const short = freeHoursError(left, body.hours);
+      if (short) return json({ error: short }, 409);
+      const { data: charged, error } = await client.rpc('xcloud_charge_extend', { _rental_id: body.rental_id, _hours: body.hours });
+      if (error) return json({ error: 'Không gia hạn được.' }, 500);
+      const ch = charged as any;
+      if (!ch?.success) return json({ error: ch?.message ?? 'Không gia hạn được.' }, 400);
+      const { data: rental } = await service.from('xcloud_rentals').select('*').eq('id', body.rental_id).single();
+      // autoRenew stays off: only the hours the customer paid for are added.
+      let ext = await api(token, 'POST', '/rentals/extend', { rentalHours: body.hours, listSessionId: [rental.session_id], paymentMethod: 'free_hours' });
+      for (let i = 0; i < 3 && ext.status === 409 && providerCode(ext.data) === 'WALLET_BUSY'; i++) {
+        await sleep(1500);
+        ext = await api(token, 'POST', '/rentals/extend', { rentalHours: body.hours, listSessionId: [rental.session_id], paymentMethod: 'free_hours' });
+      }
+      if (!ext.ok || !(ext.data?.extended > 0)) {
+        await service.rpc('xcloud_refund_extend', { _user_id: user.id, _amount: ch.cost });
+        const code = providerCode(ext.data) ?? (ext.ok ? 'NOT_EXTENDED' : `EXTEND_${ext.status}`);
+        return json({ error: `${rentErrorMessage(code)} Đã hoàn coin.` }, 409);
+      }
+      const base = Math.max(Date.now(), rental.end_time ? new Date(rental.end_time).getTime() : Date.now());
+      const { data: final } = await update(rental.id, {
+        end_time: new Date(base + body.hours * 3600_000).toISOString(),
+        extended_hours: (rental.extended_hours ?? 0) + body.hours,
+        coins_paid: rental.coins_paid + ch.cost,
+      });
+      return json({ rental: final });
+    }
+
+    if (body.action === 'rent' || body.action === 'rent_hours') {
+      if (body.action === 'rent_hours') {
+        const tk = await getShopSetting(service, 'XCLOUDPHONE_API_TOKEN');
+        if (!tk) return json({ error: 'Dịch vụ thuê máy chưa được cấu hình.' }, 503);
+        const left = await freeHoursLeft(tk);
+        if (left === null) return json({ error: 'Không kiểm tra được giờ còn lại, vui lòng thử lại.' }, 502);
+        const short = freeHoursError(left, body.hours);
+        if (short) return json({ error: short }, 409);
+      }
+      const { data: reserved, error } = body.action === 'rent'
+        ? await client.rpc('xcloud_reserve', { _plan_id: body.plan_id })
+        : await client.rpc('xcloud_reserve_hours', { _hours: body.hours });
       if (error) return json({ error: 'Không tạo được lượt thuê.' }, 500);
       const res = reserved as any;
       if (!res?.success) return json({ error: res?.message ?? 'Không tạo được lượt thuê.' }, 400);

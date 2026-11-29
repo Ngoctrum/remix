@@ -29,6 +29,13 @@
       "when": 1795924321431,
       "tag": "0003_api_shop_and_xcloud_rentals",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795926803928,
+      "tag": "0004_xcloud_hourly_and_extend",
+      "breakpoints": true
     }
   ]
 }

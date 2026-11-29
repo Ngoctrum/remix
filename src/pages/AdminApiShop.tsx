@@ -35,6 +35,7 @@ export default function AdminApiShop() {
         </div>
         <Credentials />
         <XCloudOverview />
+        <HourlyConfig />
         <Plans />
         <Rentals />
       </div>
@@ -143,6 +144,45 @@ function XCloudOverview() {
             </div>
           </>
         )}
+    </section>
+  );
+}
+
+function HourlyConfig() {
+  const qc = useQueryClient();
+  const [form, setForm] = useState<any | null>(null);
+  const q = useQuery({
+    queryKey: ['xcloud-config'],
+    queryFn: async () => {
+      const { data, error } = await supabase.from('xcloud_config').select('*').maybeSingle();
+      if (error) throw error;
+      return data;
+    },
+  });
+  const f = form ?? q.data;
+  const save = async () => {
+    if (!f || f.coins_per_hour < 0 || f.max_hours < 1 || !f.package_code) return toast.error('Kiểm tra lại giá, gói máy và số giờ tối đa.');
+    const { error } = await supabase.from('xcloud_config').update({
+      coins_per_hour: Number(f.coins_per_hour), max_hours: Number(f.max_hours), package_code: f.package_code.trim(), is_active: f.is_active, updated_at: new Date().toISOString(),
+    }).eq('id', true);
+    if (error) return toast.error('Không lưu được.');
+    toast.success('Đã lưu giá thuê theo giờ');
+    setForm(null);
+    qc.invalidateQueries({ queryKey: ['xcloud-config'] });
+  };
+  if (!f) return null;
+  return (
+    <section className="glass rounded-xl p-4 space-y-3">
+      <h2 className="font-heading tracking-wider">THUÊ THEO GIỜ (KHÁCH TỰ CHỌN SỐ GIỜ)</h2>
+      <div className="grid gap-2 sm:grid-cols-3">
+        <label className="text-xs space-y-1">Coin cho 1 giờ<Input type="number" min={0} value={f.coins_per_hour} onChange={(e) => setForm({ ...f, coins_per_hour: e.target.value })} /></label>
+        <label className="text-xs space-y-1">Tối đa mỗi lần (giờ)<Input type="number" min={1} value={f.max_hours} onChange={(e) => setForm({ ...f, max_hours: e.target.value })} /></label>
+        <label className="text-xs space-y-1">Mã gói máy<Input value={f.package_code} onChange={(e) => setForm({ ...f, package_code: e.target.value })} /></label>
+      </div>
+      <div className="flex items-center justify-between">
+        <label className="flex items-center gap-2 text-sm"><Switch checked={f.is_active} onCheckedChange={(v) => setForm({ ...f, is_active: v })} />Đang bán</label>
+        <Button size="sm" disabled={!form} onClick={save}>Lưu</Button>
+      </div>
     </section>
   );
 }
