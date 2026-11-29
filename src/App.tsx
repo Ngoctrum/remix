@@ -34,6 +34,7 @@ import ShopProductDetail from "./pages/ShopProductDetail";
 import ShopOrders from "./pages/ShopOrders";
 import AdminShop from "./pages/AdminShop";
 import UserSettings from "./pages/UserSettings";
+import XCloudRent from "./pages/XCloudRent";
 
 const queryClient = new QueryClient();
 
@@ -58,6 +59,7 @@ const AppRoutes = () => (
     <Route path="/register" element={<PublicRoute><Register /></PublicRoute>} />
     <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
     <Route path="/ugphone" element={<ProtectedRoute><UgphoneActivate /></ProtectedRoute>} />
+    <Route path="/xcloud" element={<ProtectedRoute><XCloudRent /></ProtectedRoute>} />
     <Route path="/checkin" element={<ProtectedRoute><DailyCheckin /></ProtectedRoute>} />
     <Route path="/tasks" element={<ProtectedRoute><Tasks /></ProtectedRoute>} />
     <Route path="/rewards" element={<ProtectedRoute><Rewards /></ProtectedRoute>} />

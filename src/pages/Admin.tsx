@@ -19,6 +19,7 @@ import {
 import mascot from '@/assets/mascot.png';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import ShopAdmin from './AdminShop';
+import AdminApiShop from './AdminApiShop';
 import AdminFraud from './AdminFraud';
 
 /* ─────────── ADMIN WELCOME ─────────── */
@@ -1586,6 +1587,7 @@ export default function Admin() {
         <Route path="automation" element={<AdminPageWrapper title="QUY TẮC TỰ ĐỘNG"><AdminAutomation /></AdminPageWrapper>} />
         <Route path="settings" element={<AdminPageWrapper title="CÀI ĐẶT"><AdminSettings /></AdminPageWrapper>} />
         <Route path="shop/*" element={<ShopAdmin />} />
+        <Route path="api-shop" element={<AdminApiShop />} />
         <Route path="*" element={<Navigate to="/admin" replace />} />
       </Routes>
     </AdminLayout>

@@ -1,5 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.4";
 import { parseShopCloudPhoneResponse } from "../_shared/shopcloudphone-response.ts";
+import { getShopSetting } from "../_shared/shop-settings.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -12,8 +13,9 @@ const BASE = "https://shopcloudphone.com/api";
 export const DEFAULT_DESC = "Hướng dẫn kích hoạt\n\nKhi bạn mua hàng sẽ có 1 mã code hãy vào trang kích hoạt ugphone dán code kích hoạt đợi 1-5p cho website sử lý khi xong web hiện ra sever muốn chọn để buy phone sau khi buy phone xong bạn website sẽ hiện mã code đã sử lý cho bạn login nhue bình thường";
 
 async function call(path: string, extra: Record<string, string> = {}) {
-  const username = Deno.env.get("SHOPCLOUDPHONE_USERNAME") ?? "";
-  const password = Deno.env.get("SHOPCLOUDPHONE_PASSWORD") ?? "";
+  const settings = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+  const username = await getShopSetting(settings, "SHOPCLOUDPHONE_USERNAME");
+  const password = await getShopSetting(settings, "SHOPCLOUDPHONE_PASSWORD");
   if (!username || !password) return { status: "error", msg: "Chưa cấu hình tài khoản ShopCloudPhone. Cần tên đăng nhập và mật khẩu, không cần API key." };
   const qs = new URLSearchParams({
     username,
