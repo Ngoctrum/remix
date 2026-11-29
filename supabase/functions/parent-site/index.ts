@@ -16,7 +16,7 @@ async function call(path: string, extra: Record<string, string> = {}) {
   const settings = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
   const username = await getShopSetting(settings, "SHOPCLOUDPHONE_USERNAME");
   const password = await getShopSetting(settings, "SHOPCLOUDPHONE_PASSWORD");
-  if (!username || !password) return { status: "error", msg: "Chưa cấu hình tài khoản ShopCloudPhone. Cần tên đăng nhập và mật khẩu, không cần API key." };
+  if (!username || !password) return { status: "error", msg: "Chưa cấu hình tài khoản ShopCloudPhone. Vào Quản trị → API Shop để nhập tên đăng nhập và mật khẩu." };
   const qs = new URLSearchParams({
     username,
     password,
