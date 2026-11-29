@@ -14,4 +14,7 @@
 - [x] Add user-facing AI activation-error assistance through AI Gateway and verify a signed-in Vietnamese response.
 - [x] Record private activation history and show processing status alongside orders.
 - [x] Verify signed-in history loading, AI response streaming, and desktop/mobile overflow checks; run status and privacy tests.
-- [x] Verify nonempty activation history and linked order tracking with the real owned admin activation.- [ ] Bán thuê máy ảo XCloudPhone — chờ: tài liệu không có link điều khiển/chia sẻ máy; cần người dùng xác nhận cách giao máy cho khách + API token
+- [x] Verify nonempty activation history and linked order tracking with the real owned admin activation.
+- [x] Add Admin → API Shop for supplier credentials; verified save/clear and live XCloudPhone account read.
+- [x] Sell XCloudPhone rentals for coins using promotional hours, with auto refund and admin link/refund tools.
+- [ ] Verify automatic share-link creation end-to-end (waiting: XCloudPhone username/password entered in API Shop, and an admin plan to rent).

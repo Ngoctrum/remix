@@ -10,3 +10,5 @@
 - Validate ShopCloudPhone responses through the shared parser and diagnose connectivity with an admin-only catalog read; this avoids purchases during checks and keeps provider error contents private.
 - Admin order Request IDs are read through a server-verified admin action that selects only order links and request IDs; the private supplier mapping retains its service-only grants.
 - Keep the UGPhone paste-to-login extension in extension/ with a packaged ZIP in public/; use a service worker for tab navigation and injection so closing the popup does not interrupt login, with no persisted session data or new API endpoints.
+- Supplier credentials are managed in Admin → API Shop and stored in a service-only settings table; edge functions read them via `_shared/shop-settings.ts` (saved value first, same-named secret as fallback) and never return stored values.
+- XCloudPhone rentals reserve coins in a database function, rent with promotional free hours through the renter API token, and create the customer control link through a web-session login (share links reject API tokens); failures refund automatically and admins can paste a link or refund.
