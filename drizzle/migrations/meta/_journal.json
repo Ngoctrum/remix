@@ -36,6 +36,20 @@
       "when": 1795926803928,
       "tag": "0004_xcloud_hourly_and_extend",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1795927137680,
+      "tag": "0005_xcloud_rental_name",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1795927157652,
+      "tag": "0006_xcloud_refund_notice_name",
+      "breakpoints": true
     }
   ]
 }

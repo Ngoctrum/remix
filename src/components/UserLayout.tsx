@@ -16,7 +16,7 @@ const userNavItems = [
   { to: '/shop', label: 'SHOP', icon: ShoppingBag },
   { to: '/shop/orders', label: 'ĐƠN HÀNG', icon: ShoppingCart },
   { to: '/ugphone', label: 'KÍCH HOẠT UGPHONE', icon: Smartphone },
-  { to: '/xcloud', label: 'THUÊ CLOUD PHONE', icon: Cloud },
+  { to: '/xcloud', label: 'THUÊ XCLOUD PHONE', icon: Cloud },
   { to: '/rewards', label: 'PHẦN THƯỞNG', icon: Gift },
   { to: '/leaderboard', label: 'XẾP HẠNG', icon: Trophy },
   { to: '/achievements', label: 'THÀNH TỰU', icon: Award },

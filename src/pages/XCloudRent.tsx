@@ -43,7 +43,7 @@ export default function XCloudRent() {
 
   const rentHours = async () => {
     const cost = hours * perHour;
-    if (!confirm(`Thuê Cloud Phone ${hours} giờ với ${cost} coin?`)) return;
+    if (!confirm(`Thuê XCloud Phone ${hours} giờ với ${cost} coin?`)) return;
     setRenting('hours');
     try {
       const r = await invokeFn('xcloud', { action: 'rent_hours', hours });
@@ -118,7 +118,7 @@ export default function XCloudRent() {
             <Cloud className="w-5 h-5 text-white" />
           </div>
           <div>
-            <h1 className="font-heading text-2xl text-gradient-sakura">THUÊ CLOUD PHONE</h1>
+            <h1 className="font-heading text-2xl text-gradient-sakura">THUÊ XCLOUD PHONE</h1>
             <p className="text-xs text-muted-foreground font-anime">Trả bằng coin · nhận link điều khiển máy ngay trên trình duyệt</p>
           </div>
         </div>
@@ -129,7 +129,7 @@ export default function XCloudRent() {
             <span className="text-xs text-muted-foreground">{perHour} coin / 1 giờ{hoursLeft != null && ` · Hệ thống còn ${hoursLeft} giờ`}</span>
           </div>
           {config.data && !config.data.is_active ? (
-            <p className="text-sm text-muted-foreground">Dịch vụ thuê Cloud Phone đang tạm dừng.</p>
+            <p className="text-sm text-muted-foreground">Dịch vụ thuê XCloud Phone đang tạm dừng.</p>
           ) : (
             <>
               <div className="flex flex-col sm:flex-row sm:items-end gap-3">

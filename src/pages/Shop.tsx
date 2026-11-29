@@ -148,7 +148,7 @@ export default function Shop() {
             <img src="/xcloudphone-logo.svg" alt="XCloudPhone" className="max-h-full max-w-full" />
           </div>
           <div className="min-w-0">
-            <h3 className="font-heading">THUÊ CLOUD PHONE</h3>
+            <h3 className="font-heading">THUÊ XCLOUD PHONE</h3>
             <p className="text-xs text-muted-foreground font-anime">Chọn số giờ, trả coin theo giờ · nhận link điều khiển máy ngay · gia hạn bất cứ lúc nào</p>
           </div>
         </button>

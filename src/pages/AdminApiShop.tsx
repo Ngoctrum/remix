@@ -30,7 +30,7 @@ export default function AdminApiShop() {
           <div className="w-10 h-10 rounded-xl bg-gradient-to-r from-purple-500 to-sakura flex items-center justify-center"><KeyRound className="w-5 h-5 text-white" /></div>
           <div>
             <h1 className="font-heading text-2xl text-gradient-sakura">API SHOP</h1>
-            <p className="text-xs text-muted-foreground font-anime">Tài khoản nhà cung cấp, gói thuê Cloud Phone, đơn thuê</p>
+            <p className="text-xs text-muted-foreground font-anime">Tài khoản nhà cung cấp, gói thuê XCloud Phone, đơn thuê</p>
           </div>
         </div>
         <Credentials />
@@ -230,12 +230,12 @@ function Plans() {
   return (
     <section className="glass rounded-xl p-4 space-y-3">
       <div className="flex items-center justify-between">
-        <h2 className="font-heading tracking-wider">GÓI THUÊ CLOUD PHONE</h2>
+        <h2 className="font-heading tracking-wider">GÓI THUÊ XCLOUD PHONE</h2>
         <Button size="sm" onClick={() => setForm({ ...emptyPlan, package_code: freePackages[0]?.code ?? '' })}><Plus className="w-4 h-4 mr-1" />Thêm gói</Button>
       </div>
       {form && (
         <div className="rounded-lg border border-border/50 p-3 grid gap-2 sm:grid-cols-2">
-          <Input aria-label="Tên gói" placeholder="Tên gói, ví dụ: Cloud Phone 6GB · 4 giờ" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+          <Input aria-label="Tên gói" placeholder="Tên gói, ví dụ: XCloud Phone 6GB · 4 giờ" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
           <select aria-label="Gói máy XCloudPhone" className="h-10 rounded-md border border-input bg-background px-3 text-sm" value={form.package_code} onChange={(e) => setForm({ ...form, package_code: e.target.value })}>
             <option value="">Chọn gói máy XCloudPhone</option>
             {freePackages.map((p: any) => <option key={p.code} value={p.code}>{p.name} ({p.code})</option>)}
@@ -294,7 +294,7 @@ function Rentals() {
   return (
     <section className="glass rounded-xl p-4 space-y-3">
       <div className="flex items-center justify-between">
-        <h2 className="font-heading tracking-wider">ĐƠN THUÊ CLOUD PHONE</h2>
+        <h2 className="font-heading tracking-wider">ĐƠN THUÊ XCLOUD PHONE</h2>
         <Button size="sm" variant="ghost" onClick={() => q.refetch()}><RefreshCw className="w-4 h-4" /></Button>
       </div>
       {!q.data?.length ? <p className="text-sm text-muted-foreground">Chưa có đơn thuê.</p> : q.data.map((r: any) => {
