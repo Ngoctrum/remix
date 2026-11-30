@@ -1,5 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import UserLayout from '@/components/UserLayout';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
@@ -200,7 +201,7 @@ export default function XCloudRent() {
                 </div>
                 {r.status === 'ready' && r.share_url && !expired && (
                   <div className="flex flex-col sm:flex-row gap-2">
-                    <Button asChild className="flex-1"><a href={r.share_url} target="_blank" rel="noopener noreferrer"><ExternalLink className="w-4 h-4 mr-2" />Mở điều khiển máy</a></Button>
+                    <Button asChild className="flex-1"><Link to={`/xcloud/control/${r.id}`}><ExternalLink className="w-4 h-4 mr-2" />Mở điều khiển máy</Link></Button>
                     <Button variant="outline" onClick={() => copy(r.share_url)}><Copy className="w-4 h-4 mr-2" />Sao chép link</Button>
                   </div>
                 )}

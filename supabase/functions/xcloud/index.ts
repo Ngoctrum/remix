@@ -123,6 +123,14 @@ Deno.serve(async (req) => {
         extended_hours: (rental.extended_hours ?? 0) + body.hours,
         coins_paid: rental.coins_paid + ch.cost,
       });
+      // Keep the customer able to control the device: create the link if it is still missing.
+      if (final && !final.share_url && final.session_id) {
+        const share = await createShare(service, final.session_id);
+        const { data: linked } = 'url' in share
+          ? await update(final.id, { status: 'ready', share_url: share.url, last_error: null })
+          : await update(final.id, { last_error: share.error });
+        return json({ rental: linked ?? final });
+      }
       return json({ rental: final });
     }
 
