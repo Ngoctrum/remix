@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Loader2, Maximize2 } from 'lucide-react';
+import { ArrowLeft, ExternalLink, Loader2, Maximize2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
@@ -44,6 +44,9 @@ export default function XCloudControl() {
           <span className="font-heading">{r?.plan_name ?? 'XCloud Phone'}</span>
           {r?.end_time && <span className="text-muted-foreground ml-2">Còn lại: {timeLeft(r.end_time)}</span>}
         </div>
+        {r?.share_url && !expired && (
+          <Button asChild variant="outline" size="sm"><a href={r.share_url} target="_blank" rel="noopener noreferrer"><ExternalLink className="w-4 h-4 sm:mr-1" /><span className="hidden sm:inline">Mở tab mới</span></a></Button>
+        )}
         {r?.share_url && !expired && (
           <Button variant="ghost" size="sm" onClick={() => document.getElementById('xcloud-frame')?.requestFullscreen?.()}><Maximize2 className="w-4 h-4" /></Button>
         )}
