@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import UserLayout from '@/components/UserLayout';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
@@ -27,11 +27,20 @@ const vnd = (n: number) => n.toLocaleString('vi-VN') + 'đ';
 export default function TopUp() {
   const { user, profile, refreshProfile } = useAuth();
   const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
   const [amount, setAmount] = useState(50000);
   const [creating, setCreating] = useState(false);
   const [active, setActive] = useState<Topup | null>(null);
   const notified = useRef<string | null>(null);
   const orderCode = searchParams.get('orderCode');
+  const cancelled = searchParams.get('cancelled') === '1' || searchParams.get('cancel') === 'true';
+
+  useEffect(() => {
+    if (!cancelled) return;
+    setActive(null);
+    navigate('/topup', { replace: true });
+    toast.info('Bạn đã hủy thanh toán. Chưa có coin nào được cộng.');
+  }, [cancelled, navigate]);
 
   const info = useQuery({ queryKey: ['topup-info'], queryFn: () => invokeFn<Info>('topup', { action: 'info' }) });
   const history = useQuery({
@@ -47,10 +56,10 @@ export default function TopUp() {
   });
 
   useEffect(() => {
-    if (!orderCode || !history.data) return;
+    if (cancelled || !orderCode || !history.data) return;
     const returned = history.data.find((item) => String(item.payos_order_code) === orderCode);
     if (returned) setActive(returned);
-  }, [orderCode, history.data]);
+  }, [cancelled, orderCode, history.data]);
 
   useEffect(() => {
     if (!active) return;
