@@ -15,6 +15,20 @@
       "when": 1796125897693,
       "tag": "0001_index_payos_transaction_topup",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796127008863,
+      "tag": "0002_add_staff_role",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796127049958,
+      "tag": "0003_support_receipts_locks",
+      "breakpoints": true
     }
   ]
 }

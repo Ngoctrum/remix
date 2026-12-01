@@ -399,6 +399,54 @@ export type Database = {
         }
         Relationships: []
       }
+      payment_reviews: {
+        Row: {
+          created_at: string
+          details: NonNullable<Json>
+          id: string
+          reason: string
+          resolution: string | null
+          resolved_at: string | null
+          resolved_by: string | null
+          status: string
+          topup_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          details?: NonNullable<Json>
+          id?: string
+          reason: string
+          resolution?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          status?: string
+          topup_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          details?: NonNullable<Json>
+          id?: string
+          reason?: string
+          resolution?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          status?: string
+          topup_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payment_reviews_topup_id_fkey"
+            columns: ["topup_id"]
+            isOneToOne: false
+            referencedRelation: "topups"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       payos_transactions: {
         Row: {
           amount: number
@@ -825,6 +873,12 @@ export type Database = {
           credentials: string
           expires_at: string | null
           id: string
+          lock_prev_status:
+            | Database["public"]["Enums"]["shop_stock_status"]
+            | null
+          lock_reason: string | null
+          lock_ticket_id: string | null
+          locked_at: string | null
           note: string | null
           product_id: string
           sold_at: string | null
@@ -838,6 +892,12 @@ export type Database = {
           credentials: string
           expires_at?: string | null
           id?: string
+          lock_prev_status?:
+            | Database["public"]["Enums"]["shop_stock_status"]
+            | null
+          lock_reason?: string | null
+          lock_ticket_id?: string | null
+          locked_at?: string | null
           note?: string | null
           product_id: string
           sold_at?: string | null
@@ -850,6 +910,12 @@ export type Database = {
           credentials?: string
           expires_at?: string | null
           id?: string
+          lock_prev_status?:
+            | Database["public"]["Enums"]["shop_stock_status"]
+            | null
+          lock_reason?: string | null
+          lock_ticket_id?: string | null
+          locked_at?: string | null
           note?: string | null
           product_id?: string
           sold_at?: string | null
@@ -865,6 +931,61 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      support_tickets: {
+        Row: {
+          attachments: string[]
+          auto_check: NonNullable<Json>
+          body: string
+          category: string
+          code: string
+          created_at: string
+          first_response_at: string | null
+          id: string
+          locked_ref: Json | null
+          related_ref: string | null
+          resolved_at: string | null
+          status: string
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          attachments?: string[]
+          auto_check?: NonNullable<Json>
+          body: string
+          category: string
+          code: string
+          created_at?: string
+          first_response_at?: string | null
+          id?: string
+          locked_ref?: Json | null
+          related_ref?: string | null
+          resolved_at?: string | null
+          status?: string
+          title: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          attachments?: string[]
+          auto_check?: NonNullable<Json>
+          body?: string
+          category?: string
+          code?: string
+          created_at?: string
+          first_response_at?: string | null
+          id?: string
+          locked_ref?: Json | null
+          related_ref?: string | null
+          resolved_at?: string | null
+          status?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       tasks: {
         Row: {
@@ -894,14 +1015,56 @@ export type Database = {
         }
         Relationships: []
       }
+      ticket_messages: {
+        Row: {
+          attachments: string[]
+          body: string
+          created_at: string
+          id: string
+          sender_id: string | null
+          sender_role: string
+          ticket_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          attachments?: string[]
+          body: string
+          created_at?: string
+          id?: string
+          sender_id?: string | null
+          sender_role: string
+          ticket_id: string
+        }
+        Update: {
+          attachments?: string[]
+          body?: string
+          created_at?: string
+          id?: string
+          sender_id?: string | null
+          sender_role?: string
+          ticket_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ticket_messages_ticket_id_fkey"
+            columns: ["ticket_id"]
+            isOneToOne: false
+            referencedRelation: "support_tickets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       topups: {
         Row: {
           amount_vnd: number
+          check_count: number
           checkout_url: string | null
           code: string
           coins: number
           created_at: string
+          expires_at: string | null
           id: string
+          last_checked_at: string | null
           paid_at: string | null
           paid_vnd: number | null
           payos_order_code: number | null
@@ -913,11 +1076,14 @@ export type Database = {
         ComputedFields: never
         Insert: {
           amount_vnd: number
+          check_count?: number
           checkout_url?: string | null
           code: string
           coins: number
           created_at?: string
+          expires_at?: string | null
           id?: string
+          last_checked_at?: string | null
           paid_at?: string | null
           paid_vnd?: number | null
           payos_order_code?: number | null
@@ -928,11 +1094,14 @@ export type Database = {
         }
         Update: {
           amount_vnd?: number
+          check_count?: number
           checkout_url?: string | null
           code?: string
           coins?: number
           created_at?: string
+          expires_at?: string | null
           id?: string
+          last_checked_at?: string | null
           paid_at?: string | null
           paid_vnd?: number | null
           payos_order_code?: number | null
@@ -1239,6 +1408,9 @@ export type Database = {
           extended_hours: number
           id: string
           last_error: string | null
+          lock_reason: string | null
+          lock_ticket_id: string | null
+          locked_at: string | null
           package_code: string
           plan_id: string | null
           plan_name: string
@@ -1259,6 +1431,9 @@ export type Database = {
           extended_hours?: number
           id?: string
           last_error?: string | null
+          lock_reason?: string | null
+          lock_ticket_id?: string | null
+          locked_at?: string | null
           package_code: string
           plan_id?: string | null
           plan_name: string
@@ -1278,6 +1453,9 @@ export type Database = {
           extended_hours?: number
           id?: string
           last_error?: string | null
+          lock_reason?: string | null
+          lock_ticket_id?: string | null
+          locked_at?: string | null
           package_code?: string
           plan_id?: string | null
           plan_name?: string
@@ -1339,6 +1517,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_staff: { Args: { _user_id: string }; Returns: boolean }
       payos_credit: {
         Args: {
           _amount: number
@@ -1394,7 +1573,7 @@ export type Database = {
       xcloud_reserve_hours: { Args: { _hours: number }; Returns: Json }
     }
     Enums: {
-      app_role: "admin" | "user"
+      app_role: "admin" | "user" | "staff"
       coin_type: "earn" | "spend" | "bonus"
       shop_order_status: "pending" | "completed" | "refunded" | "cancelled"
       shop_payment_type: "coin" | "money" | "mixed"
@@ -1528,7 +1707,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["admin", "user"],
+      app_role: ["admin", "user", "staff"],
       coin_type: ["earn", "spend", "bonus"],
       shop_order_status: ["pending", "completed", "refunded", "cancelled"],
       shop_payment_type: ["coin", "money", "mixed"],

@@ -1,3 +1,8 @@
+- [ ] Upgrade: security review fixes (block direct order inserts, staff role, server-only ticket/receipt writes).
+- [ ] Upgrade: receipts for every top-up (transaction code, expiry, view/download), report-error with PayOS recheck, auto-credit or manual review queue.
+- [ ] Upgrade: support tickets with attachments, auto-check (top-up, UGPhone, XCloud, orders), staff replies, customer tracking.
+- [ ] Upgrade: lock a single UGPhone/XCloud code during a ticket; locked codes cannot be sold, activated or extended.
+- [ ] Upgrade: admin Support center (tickets, payment reviews, receipts, locked codes, admin action log, processing-time stats, search/filter).
 - [x] Remove the unused HANAMI_API_TOKEN secret and whoami-ip diagnostic source; remove its deployed endpoint as well.
 - [x] Build the paste-to-login UGPhone extension, package it for download, and expose the post-device login copy button; verified real owner lookup, clipboard, ZIP download, mobile fit, installed extension injection on official UGPhone, session loading, and navigation away from login.
 - [x] Leave integration secrets unchanged as requested; activation must not require a Hanami key.
