@@ -15,6 +15,7 @@ const Body = z.discriminatedUnion('action', [
     returnUrl: httpUrl,
     cancelUrl: httpUrl,
   }),
+  z.object({ action: z.literal('confirm_webhook'), webhookUrl: httpUrl }),
 ]);
 const ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const newCode = () => 'NAP' + Array.from(crypto.getRandomValues(new Uint8Array(6)), (byte) => ALPHA[byte % ALPHA.length]).join('');
@@ -38,6 +39,12 @@ Deno.serve(async (request) => {
     const config = payOSConfig();
     if (parsed.data.action === 'info') return json({ ready: config.ready, rate, provider: 'payos' });
     if (!config.ready) return json({ error: 'Nạp PayOS chưa được cài đặt đầy đủ, vui lòng quay lại sau.' }, 400);
+    if (parsed.data.action === 'confirm_webhook') {
+      const { data: isAdmin } = await client.rpc('has_role', { _user_id: user.id, _role: 'admin' });
+      if (isAdmin !== true) return json({ error: 'Chỉ quản trị viên mới được cài đặt Webhook.' }, 403);
+      await callPayOS('/confirm-webhook', { webhookUrl: parsed.data.webhookUrl });
+      return json({ success: true });
+    }
 
     const { amount, returnUrl, cancelUrl } = parsed.data;
     const coins = Math.floor(amount / rate);

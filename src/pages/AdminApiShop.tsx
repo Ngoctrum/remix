@@ -339,14 +339,24 @@ function Rentals() {
 }
 
 function PayosWebhookUrl() {
+  const [busy, setBusy] = useState(false);
   const url = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/payos-webhook`;
+  const confirm = async () => {
+    setBusy(true);
+    try {
+      await invokeFn('topup', { action: 'confirm_webhook', webhookUrl: url });
+      toast.success('PayOS đã xác nhận Webhook thành công');
+    } catch (error) { toast.error((error as Error).message); }
+    finally { setBusy(false); }
+  };
   return (
     <div className="glass-card rounded-2xl p-4 space-y-2">
       <p className="font-heading text-sm">Địa chỉ Webhook PayOS</p>
-      <p className="text-xs text-muted-foreground">Dán vào ô Webhook url của kênh thanh toán PayOS. Địa chỉ này giữ nguyên dù website chạy ở tên miền nào.</p>
-      <div className="flex gap-2">
+      <p className="text-xs text-muted-foreground">Dán vào ô Webhook url của kênh thanh toán PayOS, hoặc bấm xác nhận tự động. Địa chỉ này giữ nguyên dù website chạy ở tên miền nào.</p>
+      <div className="flex flex-col sm:flex-row gap-2">
         <Input readOnly value={url} className="font-mono text-xs" aria-label="Địa chỉ Webhook PayOS" />
         <Button variant="outline" onClick={() => { navigator.clipboard.writeText(url); toast.success('Đã sao chép'); }}>Sao chép</Button>
+        <Button disabled={busy} onClick={confirm}>{busy ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Xác nhận với PayOS'}</Button>
       </div>
     </div>
   );
