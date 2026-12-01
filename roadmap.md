@@ -20,3 +20,4 @@
 - [x] Sell XCloudPhone rentals for coins using promotional hours, with auto refund and admin link/refund tools.
 - [ ] Verify automatic share-link creation end-to-end (waiting: XCloudPhone username/password entered in API Shop, and an admin plan to rent).
 - [ ] Replace SePay top-ups with PayOS payment links and signed webhook coin crediting; verify signature, duplicate handling, and the customer flow.
+- [ ] Fix the newly created PayOS connector's rejected credential verification without recreating the connector.
