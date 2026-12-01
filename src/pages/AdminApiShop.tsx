@@ -39,7 +39,7 @@ export default function AdminApiShop() {
             <p className="text-xs text-muted-foreground font-anime">Tài khoản nhà cung cấp, gói thuê XCloud Phone, đơn thuê</p>
           </div>
         </div>
-        <SepayWebhookUrl />
+        <PayosWebhookUrl />
         <Credentials />
         <XCloudOverview />
         <HourlyConfig />
@@ -338,14 +338,14 @@ function Rentals() {
   );
 }
 
-function SepayWebhookUrl() {
-  const url = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/sepay-webhook`;
+function PayosWebhookUrl() {
+  const url = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/payos-webhook`;
   return (
     <div className="glass-card rounded-2xl p-4 space-y-2">
-      <p className="font-heading text-sm">Địa chỉ WebHook SePay</p>
-      <p className="text-xs text-muted-foreground">Dán vào SePay → WebHooks (xác thực: API Key). Địa chỉ này giữ nguyên dù website chạy ở tên miền nào.</p>
+      <p className="font-heading text-sm">Địa chỉ Webhook PayOS</p>
+      <p className="text-xs text-muted-foreground">Dán vào ô Webhook url của kênh thanh toán PayOS. Địa chỉ này giữ nguyên dù website chạy ở tên miền nào.</p>
       <div className="flex gap-2">
-        <Input readOnly value={url} className="font-mono text-xs" aria-label="Địa chỉ WebHook SePay" />
+        <Input readOnly value={url} className="font-mono text-xs" aria-label="Địa chỉ Webhook PayOS" />
         <Button variant="outline" onClick={() => { navigator.clipboard.writeText(url); toast.success('Đã sao chép'); }}>Sao chép</Button>
       </div>
     </div>

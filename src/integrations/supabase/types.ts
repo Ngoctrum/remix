@@ -399,6 +399,45 @@ export type Database = {
         }
         Relationships: []
       }
+      payos_transactions: {
+        Row: {
+          amount: number
+          created_at: string
+          id: string
+          order_code: number
+          payload: NonNullable<Json>
+          reference: string | null
+          topup_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          created_at?: string
+          id?: string
+          order_code: number
+          payload?: NonNullable<Json>
+          reference?: string | null
+          topup_id?: string | null
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          id?: string
+          order_code?: number
+          payload?: NonNullable<Json>
+          reference?: string | null
+          topup_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payos_transactions_topup_id_fkey"
+            columns: ["topup_id"]
+            isOneToOne: false
+            referencedRelation: "topups"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -858,12 +897,15 @@ export type Database = {
       topups: {
         Row: {
           amount_vnd: number
+          checkout_url: string | null
           code: string
           coins: number
           created_at: string
           id: string
           paid_at: string | null
           paid_vnd: number | null
+          payos_order_code: number | null
+          payos_payment_link_id: string | null
           sepay_tx_id: number | null
           status: string
           user_id: string
@@ -871,24 +913,30 @@ export type Database = {
         ComputedFields: never
         Insert: {
           amount_vnd: number
+          checkout_url?: string | null
           code: string
           coins: number
           created_at?: string
           id?: string
           paid_at?: string | null
           paid_vnd?: number | null
+          payos_order_code?: number | null
+          payos_payment_link_id?: string | null
           sepay_tx_id?: number | null
           status?: string
           user_id: string
         }
         Update: {
           amount_vnd?: number
+          checkout_url?: string | null
           code?: string
           coins?: number
           created_at?: string
           id?: string
           paid_at?: string | null
           paid_vnd?: number | null
+          payos_order_code?: number | null
+          payos_payment_link_id?: string | null
           sepay_tx_id?: number | null
           status?: string
           user_id?: string
@@ -1290,6 +1338,15 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      payos_credit: {
+        Args: {
+          _amount: number
+          _order_code: number
+          _payload: Json
+          _reference: string
+        }
+        Returns: string
       }
       redeem_reward: {
         Args: { _reward_id: string; _user_id: string }

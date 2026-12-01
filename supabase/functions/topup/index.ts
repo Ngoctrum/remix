@@ -1,48 +1,85 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { z } from 'npm:zod@3';
-import { getShopSetting } from '../_shared/shop-settings.ts';
+import { callPayOS, hmacSHA256, payOSConfig, paymentRequestSignatureData } from '../_shared/payos.ts';
 
-const json = (b: unknown, status = 200) =>
-  new Response(JSON.stringify(b), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), {
+  status, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+});
+const httpUrl = z.string().url().max(500).refine((value) => /^https?:\/\//.test(value));
 const Body = z.discriminatedUnion('action', [
   z.object({ action: z.literal('info') }),
-  z.object({ action: z.literal('create'), amount: z.number().int().min(10000).max(50_000_000) }),
+  z.object({
+    action: z.literal('create'),
+    amount: z.number().int().min(10000).max(50_000_000),
+    returnUrl: httpUrl,
+    cancelUrl: httpUrl,
+  }),
 ]);
 const ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-const newCode = () => 'NAP' + Array.from(crypto.getRandomValues(new Uint8Array(6)), (b) => ALPHA[b % ALPHA.length]).join('');
+const newCode = () => 'NAP' + Array.from(crypto.getRandomValues(new Uint8Array(6)), (byte) => ALPHA[byte % ALPHA.length]).join('');
+const newOrderCode = () => Date.now() * 1000 + Math.floor(Math.random() * 1000);
 
-Deno.serve(async (req) => {
-  if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
+Deno.serve(async (request) => {
+  if (request.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
   try {
-    const auth = req.headers.get('Authorization');
+    const auth = request.headers.get('Authorization');
     if (!auth) return json({ error: 'Chưa đăng nhập' }, 401);
     const url = Deno.env.get('SUPABASE_URL')!;
     const client = createClient(url, Deno.env.get('SUPABASE_ANON_KEY')!, { global: { headers: { Authorization: auth } } });
     const { data: { user } } = await client.auth.getUser();
     if (!user) return json({ error: 'Chưa đăng nhập' }, 401);
-    const parsed = Body.safeParse(await req.json().catch(() => ({})));
-    if (!parsed.success) return json({ error: 'Số tiền không hợp lệ (tối thiểu 10.000đ).' }, 400);
+
+    const parsed = Body.safeParse(await request.json().catch(() => ({})));
+    if (!parsed.success) return json({ error: 'Thông tin nạp coin không hợp lệ (tối thiểu 10.000đ).' }, 400);
     const service = createClient(url, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
-    const [bank, account, name] = await Promise.all([
-      getShopSetting(service, 'SEPAY_BANK_CODE'), getShopSetting(service, 'SEPAY_ACCOUNT_NUMBER'), getShopSetting(service, 'SEPAY_ACCOUNT_NAME'),
-    ]);
-    const { data: rs } = await service.from('admin_settings').select('value').eq('key', 'scp_vnd_per_coin').maybeSingle();
-    const rate = Number(rs?.value) || 100;
-    const ready = !!(bank && account);
-    if (parsed.data.action === 'info') return json({ ready, rate, bank, account, name });
-    if (!ready) return json({ error: 'Nạp tự động chưa được cài đặt, vui lòng quay lại sau.' }, 400);
-    const amount = parsed.data.amount;
+    const { data: setting } = await service.from('admin_settings').select('value').eq('key', 'scp_vnd_per_coin').maybeSingle();
+    const rate = Number(setting?.value) || 100;
+    const config = payOSConfig();
+    if (parsed.data.action === 'info') return json({ ready: config.ready, rate, provider: 'payos' });
+    if (!config.ready) return json({ error: 'Nạp PayOS chưa được cài đặt đầy đủ, vui lòng quay lại sau.' }, 400);
+
+    const { amount, returnUrl, cancelUrl } = parsed.data;
     const coins = Math.floor(amount / rate);
-    for (let i = 0; i < 5; i++) {
-      const code = newCode();
-      const { data, error } = await service.from('topups').insert({ user_id: user.id, code, amount_vnd: amount, coins }).select().single();
-      if (!error) return json({ topup: data, bank, account, name, rate });
+    let topup: any = null;
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const orderCode = newOrderCode();
+      const { data, error } = await service.from('topups').insert({
+        user_id: user.id,
+        code: newCode(),
+        amount_vnd: amount,
+        coins,
+        payos_order_code: orderCode,
+      }).select().single();
+      if (!error) { topup = data; break; }
       if (error.code !== '23505') throw error;
     }
-    return json({ error: 'Không tạo được mã nạp, thử lại.' }, 500);
-  } catch (e) {
-    console.error(e);
-    return json({ error: 'Lỗi máy chủ, thử lại sau.' }, 500);
+    if (!topup) return json({ error: 'Không tạo được đơn nạp, vui lòng thử lại.' }, 500);
+
+    const payment = {
+      orderCode: Number(topup.payos_order_code),
+      amount,
+      description: topup.code,
+      returnUrl,
+      cancelUrl,
+      expiredAt: Math.floor(Date.now() / 1000) + 15 * 60,
+    };
+    const signature = await hmacSHA256(paymentRequestSignatureData(payment), config.checksumKey);
+    const result = await callPayOS('/v2/payment-requests', { ...payment, signature });
+    const checkoutUrl = result.data?.checkoutUrl;
+    const paymentLinkId = result.data?.paymentLinkId;
+    if (typeof checkoutUrl !== 'string' || !checkoutUrl.startsWith('https://pay.payos.vn/')) {
+      throw new Error('PayOS không trả về địa chỉ thanh toán hợp lệ.');
+    }
+    const { data: updated, error: updateError } = await service.from('topups').update({
+      checkout_url: checkoutUrl,
+      payos_payment_link_id: typeof paymentLinkId === 'string' ? paymentLinkId : null,
+    }).eq('id', topup.id).select().single();
+    if (updateError) throw updateError;
+    return json({ topup: updated, checkoutUrl });
+  } catch (error) {
+    console.error('PayOS top-up failed', error);
+    const message = error instanceof Error ? error.message : 'Không tạo được thanh toán PayOS.';
+    return json({ error: message.slice(0, 500) }, 500);
   }
 });

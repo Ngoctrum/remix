@@ -1,0 +1,1 @@
+CREATE INDEX IF NOT EXISTS payos_transactions_topup_id_idx ON public.payos_transactions (topup_id);

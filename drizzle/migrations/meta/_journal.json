@@ -1,5 +1,20 @@
 {
   "version": "7",
   "dialect": "postgresql",
-  "entries": []
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1796125846908,
+      "tag": "0000_add_payos_topups",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796125897693,
+      "tag": "0001_index_payos_transaction_topup",
+      "breakpoints": true
+    }
+  ]
 }
