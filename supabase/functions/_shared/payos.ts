@@ -55,29 +55,26 @@ export function paymentRequestSignatureData(input: {
 
 export function payOSConfig() {
   const clientId = (Deno.env.get('PAYOS_CLIENT_ID') ?? '').trim();
+  const apiKey = (Deno.env.get('PAYOS_API_KEY') ?? '').trim();
   const checksumKey = (Deno.env.get('PAYOS_CHECKSUM_KEY') ?? '').trim();
-  const connectionApiKey = (Deno.env.get('UDC_PAYOS_3_API_KEY') ?? '').trim();
-  const lovableApiKey = (Deno.env.get('LOVABLE_API_KEY') ?? '').trim();
   return {
     clientId,
+    apiKey,
     checksumKey,
-    connectionApiKey,
-    lovableApiKey,
-    ready: Boolean(clientId && checksumKey && connectionApiKey && lovableApiKey),
+    ready: Boolean(clientId && apiKey && checksumKey),
   };
 }
 
 export async function callPayOS(path: string, body: Record<string, unknown>) {
   const config = payOSConfig();
-  if (!config.clientId || !config.connectionApiKey || !config.lovableApiKey) {
+  if (!config.clientId || !config.apiKey) {
     throw new Error('PayOS chưa được kết nối đầy đủ.');
   }
-  const response = await fetch(`https://connector-gateway.lovable.dev/udc_payos_3${path}`, {
+  const response = await fetch(`https://api-merchant.payos.vn${path}`, {
     method: 'POST',
     headers: {
-      'Authorization': `Bearer ${config.lovableApiKey}`,
-      'X-Connection-Api-Key': config.connectionApiKey,
       'x-client-id': config.clientId,
+      'x-api-key': config.apiKey,
       'Content-Type': 'application/json',
     },
     body: JSON.stringify(body),
