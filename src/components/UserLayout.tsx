@@ -5,7 +5,7 @@ import SakuraPetals from './SakuraPetals';
 import {
   LayoutDashboard, ListTodo, Gift, History, Share2, LogOut, Coins, KeyRound,
   CalendarCheck, Trophy, User, Shield, Menu, X, Bell, Award, Lock, Link as LinkIcon,
-  ShoppingBag, ShoppingCart, Settings, Smartphone, Cloud, Volume2, VolumeX
+  ShoppingBag, ShoppingCart, Settings, Smartphone, Cloud, Volume2, VolumeX, Wallet
 } from 'lucide-react';
 import mascot from '@/assets/mascot.png';
 
@@ -13,6 +13,7 @@ const userNavItems = [
   { to: '/dashboard', label: 'DASHBOARD', icon: LayoutDashboard },
   { to: '/checkin', label: 'ĐIỂM DANH', icon: CalendarCheck },
   { to: '/tasks', label: 'NHIỆM VỤ', icon: ListTodo },
+  { to: '/topup', label: 'NẠP COIN', icon: Wallet },
   { to: '/shop', label: 'SHOP', icon: ShoppingBag },
   { to: '/shop/orders', label: 'ĐƠN HÀNG', icon: ShoppingCart },
   { to: '/ugphone', label: 'KÍCH HOẠT UGPHONE', icon: Smartphone },

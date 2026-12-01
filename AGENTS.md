@@ -14,3 +14,4 @@
 - XCloudPhone rentals reserve coins in a database function, rent with promotional free hours through the renter API token, and create the customer control link through a web-session login (share links reject API tokens); failures refund automatically and admins can paste a link or refund.
 - XCloudPhone hourly rent/extend checks remaining promo hours before charging, charges via `xcloud_reserve_hours`/`xcloud_charge_extend`, and refunds via service-only `xcloud_refund_extend` when the provider fails; auto-renew is never set.
 - Customers control XCloud Phone devices inside the site at /xcloud/control/:id (share link embedded in an iframe; the provider allows framing); extend creates the share link when it is missing.
+- Bank top-ups use SePay: public `sepay-webhook` verifies `Authorization: Apikey` against SEPAY_API_KEY (API Shop setting) and credits via service-only `sepay_credit`, which dedupes by SePay transaction id so a coin credit happens once.

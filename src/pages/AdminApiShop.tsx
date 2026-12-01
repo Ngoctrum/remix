@@ -20,6 +20,12 @@ const GROUPS = [
     { key: 'SHOPCLOUDPHONE_USERNAME', label: 'Tên đăng nhập' },
     { key: 'SHOPCLOUDPHONE_PASSWORD', label: 'Mật khẩu' },
   ] },
+  { title: 'Nạp coin tự động (SePay)', note: 'Khóa API SePay để xác thực thông báo tiền vào; ngân hàng + số tài khoản hiện trên mã QR cho khách.', keys: [
+    { key: 'SEPAY_API_KEY', label: 'Khóa API SePay' },
+    { key: 'SEPAY_BANK_CODE', label: 'Mã ngân hàng (vd: MBBank, Vietcombank)' },
+    { key: 'SEPAY_ACCOUNT_NUMBER', label: 'Số tài khoản' },
+    { key: 'SEPAY_ACCOUNT_NAME', label: 'Tên chủ tài khoản' },
+  ] },
 ];
 
 export default function AdminApiShop() {
