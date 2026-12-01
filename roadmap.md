@@ -1,3 +1,4 @@
+- [x] Remove the unused HANAMI_API_TOKEN secret and whoami-ip diagnostic source; remove its deployed endpoint as well.
 - [x] Build the paste-to-login UGPhone extension, package it for download, and expose the post-device login copy button; verified real owner lookup, clipboard, ZIP download, mobile fit, installed extension injection on official UGPhone, session loading, and navigation away from login.
 - [x] Leave integration secrets unchanged as requested; activation must not require a Hanami key.
 - [x] Show copyable activation Request IDs on admin orders through an admin-only read; verified the real completed order, clipboard, mobile fit, and access/privacy tests.
