@@ -1,6 +1,7 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSearchParams } from '@/lib/router-compat';
+import { useUserPreference } from '@/hooks/use-user-preference';
 import AdminLayout from '@/components/AdminLayout';
 import TicketThread from '@/components/TicketThread';
 import SupportAiSuggest from '@/components/SupportAiSuggest';
@@ -29,6 +30,22 @@ export default function AdminSupport() {
   const status = params.get('status') || '';
   const selected = params.get('ticket');
   const setParam = (k: string, v: string) => setParams((p) => { const n = new URLSearchParams(p); v ? n.set(k, v) : n.delete(k); return n; });
+  const [saved, savePref, prefLoaded] = useUserPreference<{ tab?: string; status?: string }>('admin_support_view', {});
+  const restored = useRef(false);
+  useEffect(() => {
+    if (!prefLoaded || restored.current) return;
+    restored.current = true;
+    if (!params.has('tab') && !params.has('status') && (saved.tab || saved.status)) {
+      const n = new URLSearchParams(params);
+      if (saved.tab) n.set('tab', saved.tab);
+      if (saved.status) n.set('status', saved.status);
+      setParams(n, { replace: true });
+    }
+  }, [prefLoaded]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!restored.current) return;
+    if (saved.tab !== tab || (saved.status ?? '') !== status) savePref({ tab, status });
+  }, [tab, status]); // eslint-disable-line react-hooks/exhaustive-deps
   const [reply, setReply] = useState('');
   const [lock, setLock] = useState({ kind: 'ugphone', ref: '', reason: 'Đang kiểm tra theo vé hỗ trợ' });
 

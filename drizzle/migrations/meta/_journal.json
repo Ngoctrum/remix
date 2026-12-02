@@ -36,6 +36,13 @@
       "when": 1796169843427,
       "tag": "0004_admin_action_log",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796171714784,
+      "tag": "0005_user_preferences",
+      "breakpoints": true
     }
   ]
 }

@@ -1,5 +1,5 @@
 import { invokeApi } from '@/lib/api';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import UserLayout from '@/components/UserLayout';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
@@ -11,6 +11,7 @@ import { classifyTrial, splitTrialRecords, type TrialRecord } from '@/lib/trial-
 import ActivationHistory from '@/components/ActivationHistory';
 import ActivationAssistance from '@/components/ActivationAssistance';
 import { useSearchParams } from '@/lib/router-compat';
+import { useUserPreference } from '@/hooks/use-user-preference';
 
 const SERVERS = [
   { name: 'Singapore', flag: '🇸🇬' }, { name: 'Hong Kong', flag: '🇭🇰' }, { name: 'Japan', flag: '🇯🇵' },
@@ -37,6 +38,16 @@ export default function UgphoneActivate() {
   const [server, setServer] = useState('');
   const [result, setResult] = useState<{ ok: boolean; msg: string } | null>(null);
   const [view, setView] = useState<'activate' | 'lookup' | 'queue' | 'trial' | 'history' | 'support'>(params.has('support') ? 'support' : params.get('view') === 'history' ? 'history' : 'activate');
+  const [savedView, saveView, viewLoaded] = useUserPreference<string>('ugphone_view', 'activate');
+  const viewRestored = useRef(false);
+  useEffect(() => {
+    if (!viewLoaded || viewRestored.current) return;
+    viewRestored.current = true;
+    if (!params.has('support') && !params.has('view') && !params.has('code') && ['activate', 'lookup', 'queue', 'trial', 'history'].includes(savedView)) setView(savedView as typeof view);
+  }, [viewLoaded]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (viewRestored.current && view !== 'support' && view !== savedView) saveView(view);
+  }, [view]); // eslint-disable-line react-hooks/exhaustive-deps
   const [supportId, setSupportId] = useState<string | undefined>(params.get('support') ?? undefined);
   const [supportCode, setSupportCode] = useState<string | undefined>(params.get('code') ?? undefined);
   const [queue, setQueue] = useState<{ waiting: number; running: number; requests: { code: string; status: string; queue_position: number | null }[] } | null>(null);

@@ -20,3 +20,4 @@
 - Staff AI ticket suggestions stream from the staff-only `support-ai` edge function via `@lovable.dev/ai-gateway` streamResponse; staff review before sending, nothing is auto-sent.
 - The app runs on TanStack Start: pages are file routes in src/routes/ wrapping src/pages components; react-router-style calls go through src/lib/router-compat.tsx so existing call sites keep working.
 - Former edge functions now run as app server routes (/api/<name> in src/routes/api/, handler code in src/lib/edge/*.server.ts, called via invokeApi in src/lib/api.ts); only payos-webhook and sepay-webhook stay as edge functions because PayOS/SePay call their fixed URLs.
+- Per-user UI choices (open tab, filters) persist in owner-scoped public.user_preferences via src/hooks/use-user-preference.ts; URL params still win so shared links keep working.

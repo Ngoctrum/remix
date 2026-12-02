@@ -1267,6 +1267,28 @@ export type Database = {
           },
         ]
       }
+      user_preferences: {
+        Row: {
+          key: string
+          updated_at: string
+          user_id: string
+          value: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          key: string
+          updated_at?: string
+          user_id: string
+          value?: NonNullable<Json>
+        }
+        Update: {
+          key?: string
+          updated_at?: string
+          user_id?: string
+          value?: NonNullable<Json>
+        }
+        Relationships: []
+      }
       user_rewards: {
         Row: {
           approval_timestamp: string | null
