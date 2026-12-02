@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router-dom';
 import AdminLayout from '@/components/AdminLayout';
 import TicketThread from '@/components/TicketThread';
+import SupportAiSuggest from '@/components/SupportAiSuggest';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -65,6 +66,7 @@ export default function AdminSupport() {
               <Button variant="ghost" size="sm" onClick={() => setParam('ticket', '')}>← Danh sách</Button>
               <p className="text-xs text-muted-foreground">Khách: {who.get(ticket.user_id) ?? ticket.user_id}</p>
               <TicketThread ticket={ticket} />
+              <SupportAiSuggest key={ticket.id} ticketId={ticket.id} onUse={setReply} />
               <Textarea rows={3} placeholder="Trả lời khách..." value={reply} onChange={(e) => setReply(e.target.value)} />
               <div className="flex flex-wrap gap-2">
                 <Button size="sm" disabled={!reply.trim() || act.isPending} onClick={() => act.mutate({ action: 'staff_reply', ticket_id: ticket.id, body: reply }, { onSuccess: () => setReply('') })}>Gửi (cần thêm thông tin)</Button>
