@@ -86,3 +86,14 @@ export async function callPayOS(path: string, body: Record<string, unknown>) {
   if (parsed.code !== '00') throw new Error(`PayOS: ${parsed.desc || 'Không tạo được thanh toán.'}`);
   return parsed;
 }
+
+export async function getPayOSPayment(orderCode: number) {
+  const config = payOSConfig();
+  if (!config.clientId || !config.apiKey) throw new Error('PayOS chưa được kết nối đầy đủ.');
+  const response = await fetch(`https://api-merchant.payos.vn/v2/payment-requests/${orderCode}`, {
+    headers: { 'x-client-id': config.clientId, 'x-api-key': config.apiKey },
+  });
+  const parsed = await response.json().catch(() => null);
+  if (!response.ok || parsed?.code !== '00') throw new Error('PayOS không trả lời, vui lòng thử lại sau.');
+  return parsed.data as { status: string; amount: number; amountPaid: number; transactions?: { reference?: string }[] };
+}

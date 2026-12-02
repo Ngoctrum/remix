@@ -80,8 +80,9 @@ Deno.serve(async (req) => {
       const { data: legacy } = await admin.from('shop_stock_items').select('id,credentials').eq('sold_to', user.id).eq('status', 'sold').eq('credentials', String(b.code ?? '').trim()).limit(1).maybeSingle();
       if (legacy) mapping = { id: null, stock_item_id: legacy.id, supplier_code: legacy.credentials, request_id: b.request_id ? String(b.request_id).slice(0, 64) : null };
     }
-    const { data: stock } = mapping ? await admin.from('shop_stock_items').select('sold_to,status').eq('id', mapping.stock_item_id).maybeSingle() : { data: null };
+    const { data: stock } = mapping ? await admin.from('shop_stock_items').select('sold_to,status,locked_at').eq('id', mapping.stock_item_id).maybeSingle() : { data: null };
     if (!mapping || !ownsSoldCode(stock, user.id)) return json({ error: "Mã không hợp lệ hoặc không thuộc đơn hàng của bạn" }, 403);
+    if ((stock as any)?.locked_at) return json({ error: "Mã này đang tạm khóa để kiểm tra theo vé hỗ trợ. Vui lòng chờ nhân viên xử lý." }, 423);
     const resolved = mapping;
     const code = mapping.supplier_code;
     const record = (value: any) => saveActivation(admin, { userId: user.id, stockId: resolved.stock_item_id, publicCode: isPublicCode(alias) ? alias : 'Mã đơn hàng cũ', action: b.action, value, server: b.server });

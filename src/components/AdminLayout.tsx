@@ -4,7 +4,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import SakuraPetals from './SakuraPetals';
 import {
   BarChart3, Users, ListTodo, Gift, Eye, Server, Shield, LogOut,
-  Menu, X, Coins, Bell, CheckSquare, Settings, Zap, MessageSquare, Award, Link as LinkIcon, Bot, ShoppingBag, ShieldAlert, KeyRound
+  Menu, X, Coins, Bell, CheckSquare, Settings, Zap, MessageSquare, Award, Link as LinkIcon, Bot, ShoppingBag, ShieldAlert, KeyRound, LifeBuoy
 } from 'lucide-react';
 import mascot from '@/assets/mascot.png';
 
@@ -24,6 +24,7 @@ const adminNavItems = [
   { to: '/admin/automation', label: 'TỰ ĐỘNG', icon: Bot },
   { to: '/admin/shop', label: 'SHOP', icon: ShoppingBag },
   { to: '/admin/api-shop', label: 'API SHOP', icon: KeyRound },
+  { to: '/admin/support', label: 'HỖ TRỢ', icon: LifeBuoy },
   { to: '/admin/settings', label: 'CÀI ĐẶT', icon: Settings },
 ];
 

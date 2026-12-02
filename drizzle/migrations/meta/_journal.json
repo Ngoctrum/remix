@@ -29,6 +29,13 @@
       "when": 1796127049958,
       "tag": "0003_support_receipts_locks",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796169843427,
+      "tag": "0004_admin_action_log",
+      "breakpoints": true
     }
   ]
 }

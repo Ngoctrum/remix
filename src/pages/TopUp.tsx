@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
 import { Wallet, Loader2, CheckCircle2, Coins, ExternalLink } from 'lucide-react';
 import { invokeFn } from '@/lib/xcloud';
+import TopupReceipt, { topupState } from '@/components/TopupReceipt';
 
 type Topup = {
   id: string;
@@ -19,6 +20,8 @@ type Topup = {
   created_at: string;
   payos_order_code: number | null;
   checkout_url: string | null;
+  paid_at?: string | null;
+  expires_at?: string | null;
 };
 type Info = { ready: boolean; rate: number; provider: 'payos' };
 const PRESETS = [10000, 20000, 50000, 100000, 200000, 500000];
@@ -48,7 +51,7 @@ export default function TopUp() {
     refetchInterval: active?.status === 'pending' || orderCode ? 4000 : false,
     queryFn: async () => {
       const { data, error } = await supabase.from('topups')
-        .select('id,code,amount_vnd,coins,status,created_at,payos_order_code,checkout_url')
+        .select('id,code,amount_vnd,coins,status,created_at,payos_order_code,checkout_url,paid_at,expires_at')
         .order('created_at', { ascending: false }).limit(20);
       if (error) throw error;
       return data as Topup[];
@@ -147,6 +150,8 @@ export default function TopUp() {
           </div>
         )}
 
+        {active && <TopupReceipt topup={active} onChecked={() => { history.refetch(); refreshProfile(); }} />}
+
         <div className="glass-card rounded-2xl p-5">
           <h2 className="font-heading mb-3">Lịch sử nạp</h2>
           {!history.data?.length ? <p className="text-sm text-muted-foreground">Chưa có lần nạp nào.</p> : (
@@ -155,7 +160,7 @@ export default function TopUp() {
                 <button key={item.id} type="button" onClick={() => setActive(item)} className="w-full flex justify-between gap-2 border-b border-border/40 pb-2 text-left">
                   <span className="font-mono">{item.code}</span>
                   <span>{vnd(item.amount_vnd)} → {item.coins} coin</span>
-                  <span className={item.status === 'paid' ? 'text-green-400' : 'text-muted-foreground'}>{item.status === 'paid' ? 'Đã cộng' : 'Chờ thanh toán'}</span>
+                  <span className={topupState(item).tone}>{topupState(item).label}</span>
                 </button>
               ))}
             </div>

@@ -36,6 +36,7 @@ import AdminShop from "./pages/AdminShop";
 import UserSettings from "./pages/UserSettings";
 import XCloudControl from './pages/XCloudControl';
 import XCloudRent from "./pages/XCloudRent";
+import Support from "./pages/Support";
 import TopUp from "./pages/TopUp";
 
 const queryClient = new QueryClient();
@@ -63,6 +64,7 @@ const AppRoutes = () => (
     <Route path="/ugphone" element={<ProtectedRoute><UgphoneActivate /></ProtectedRoute>} />
     <Route path="/xcloud/control/:id" element={<ProtectedRoute><XCloudControl /></ProtectedRoute>} />
     <Route path="/xcloud" element={<ProtectedRoute><XCloudRent /></ProtectedRoute>} />
+    <Route path="/support" element={<ProtectedRoute><Support /></ProtectedRoute>} />
     <Route path="/topup" element={<ProtectedRoute><TopUp /></ProtectedRoute>} />
     <Route path="/checkin" element={<ProtectedRoute><DailyCheckin /></ProtectedRoute>} />
     <Route path="/tasks" element={<ProtectedRoute><Tasks /></ProtectedRoute>} />

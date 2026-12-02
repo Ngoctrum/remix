@@ -95,6 +95,8 @@ Deno.serve(async (req) => {
     }
 
     if (body.action === 'extend') {
+      const { data: lockRow } = await service.from('xcloud_rentals').select('locked_at').eq('id', body.rental_id).maybeSingle();
+      if (lockRow?.locked_at) return json({ error: 'Máy này đang tạm khóa để kiểm tra theo vé hỗ trợ.' }, 423);
       const token = await getShopSetting(service, 'XCLOUDPHONE_API_TOKEN');
       if (!token) return json({ error: 'Dịch vụ thuê máy chưa được cấu hình.' }, 503);
       const left = await freeHoursLeft(token);
