@@ -5,7 +5,7 @@ import UserLayout from '@/components/UserLayout';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 import { Bell, CheckCheck, Trash2, Info, CheckCircle, AlertTriangle, Gift, X } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 
 const typeIcons: Record<string, any> = {
   info: Info,
@@ -81,7 +81,7 @@ export default function Notifications() {
       <div className="space-y-2">
         {notifications.map(notif => {
           const Icon = typeIcons[notif.type] || Info;
-          const gradient = typeColors[notif.type] || typeColors.info;
+          const gradient = typeColors[notif.type] || typeColors['info'];
           return (
             <div
               key={notif.id}

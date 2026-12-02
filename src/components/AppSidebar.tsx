@@ -1,4 +1,4 @@
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation } from '@/lib/router-compat';
 import { useAuth } from '@/contexts/AuthContext';
 import {
   LayoutDashboard, ListTodo, Gift, History, Share2, LogOut, Coins, KeyRound,
@@ -201,7 +201,7 @@ export default function AppSidebar({ mobile, onNavigate }: Props) {
             to="/dashboard"
             className={`flex-1 text-center py-1.5 rounded-lg text-[10px] font-anime transition-all ${
               !isOnAdminPage
-                ? 'bg-gradient-sakura text-white shadow-sm'
+                ? 'bg-gradient-sakura text-white shadow-xs'
                 : 'text-muted-foreground hover:text-foreground'
             }`}
           >
@@ -211,7 +211,7 @@ export default function AppSidebar({ mobile, onNavigate }: Props) {
             to="/admin"
             className={`flex-1 text-center py-1.5 rounded-lg text-[10px] font-anime transition-all ${
               isOnAdminPage
-                ? 'bg-gradient-to-r from-purple-500 to-sakura text-white shadow-sm'
+                ? 'bg-gradient-to-r from-purple-500 to-sakura text-white shadow-xs'
                 : 'text-muted-foreground hover:text-foreground'
             }`}
           >

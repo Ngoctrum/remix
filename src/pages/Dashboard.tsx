@@ -3,7 +3,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import UserLayout from '@/components/UserLayout';
 import { Coins, ListTodo, Gift, TrendingUp, Sparkles, CalendarCheck, Trophy } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router-compat';
 import { Button } from '@/components/ui/button';
 import mascot from '@/assets/mascot.png';
 

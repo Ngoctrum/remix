@@ -1,4 +1,4 @@
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation } from '@/lib/router-compat';
 import { LayoutDashboard, ListTodo, Gift, Trophy, User, Shield, Users, BarChart3, Eye, Server, ShoppingBag } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 

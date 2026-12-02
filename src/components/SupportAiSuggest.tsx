@@ -18,7 +18,7 @@ export default function SupportAiSuggest({ ticketId, onUse }: { ticketId: string
     const ctrl = new AbortController(); abort.current = ctrl;
     try {
       const { data: { session } } = await supabase.auth.getSession();
-      const res = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/support-ai`, {
+      const res = await fetch(`/api/support-ai`, {
         method: 'POST', signal: ctrl.signal,
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session?.access_token}`, apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY },
         body: JSON.stringify({ ticket_id: ticketId, note: note || undefined }),
@@ -40,7 +40,7 @@ export default function SupportAiSuggest({ ticketId, onUse }: { ticketId: string
     } finally { setBusy(false); abort.current = null; }
   };
 
-  const reply = text.includes(MARK) ? text.split(MARK)[1].trim() : '';
+  const reply = text.includes(MARK) ? (text.split(MARK)[1] ?? '').trim() : '';
 
   return (
     <div className="rounded-xl border border-primary/30 bg-primary/5 p-3 space-y-2">

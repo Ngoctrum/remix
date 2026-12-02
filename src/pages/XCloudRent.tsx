@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router-compat';
 import UserLayout from '@/components/UserLayout';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
@@ -76,7 +76,7 @@ export default function XCloudRent() {
     queryKey: ['xcloud-rentals', user?.id],
     enabled: !!user,
     queryFn: async () => {
-      const { data, error } = await supabase.from('xcloud_rentals').select('*').eq('user_id', user.id).order('created_at', { ascending: false }).limit(50);
+      const { data, error } = await supabase.from('xcloud_rentals').select('*').eq('user_id', user!.id).order('created_at', { ascending: false }).limit(50);
       if (error) throw error;
       return data ?? [];
     },
@@ -138,7 +138,7 @@ export default function XCloudRent() {
                   <Input type="number" min={1} max={maxHours} value={hours} onChange={(e) => setHours(Math.max(1, Math.floor(Number(e.target.value) || 1)))} />
                 </label>
                 <div className="text-sm flex items-center gap-1 text-yellow-400"><Coins className="w-4 h-4" />Tổng: {hours * perHour} coin</div>
-                <Button className="sm:ml-auto" disabled={!!renting || hours > maxHours || (profile && profile.coins < hours * perHour)} onClick={rentHours}>
+                <Button className="sm:ml-auto" disabled={!!renting || hours > maxHours || (!!profile && profile.coins < hours * perHour)} onClick={rentHours}>
                   {renting === 'hours' ? <><Loader2 className="w-4 h-4 animate-spin mr-2" />Đang thuê máy…</> : hours > maxHours ? `Tối đa ${maxHours} giờ` : profile && profile.coins < hours * perHour ? 'Không đủ coin' : 'Thuê ngay'}
                 </Button>
               </div>
@@ -168,7 +168,7 @@ export default function XCloudRent() {
                     <span className="flex items-center gap-1"><Clock className="w-4 h-4" />{p.rental_hours} giờ</span>
                     <span className="flex items-center gap-1 text-yellow-400"><Coins className="w-4 h-4" />{p.price_coins} coin</span>
                   </div>
-                  <Button className="w-full" disabled={!!renting || (profile && profile.coins < p.price_coins)} onClick={() => rent(p)}>
+                  <Button className="w-full" disabled={!!renting || (!!profile && profile.coins < p.price_coins)} onClick={() => rent(p)}>
                     {renting === p.id ? <><Loader2 className="w-4 h-4 animate-spin mr-2" />Đang thuê máy…</> : profile && profile.coins < p.price_coins ? 'Không đủ coin' : 'Thuê ngay'}
                   </Button>
                 </div>
@@ -210,7 +210,7 @@ export default function XCloudRent() {
                     <Input aria-label="Số giờ gia hạn" type="number" min={1} max={maxHours} className="w-24 h-9" value={extendHours[r.id] ?? 1}
                       onChange={(e) => setExtendHours({ ...extendHours, [r.id]: Math.max(1, Math.floor(Number(e.target.value) || 1)) })} />
                     <span className="text-xs text-yellow-400">{(extendHours[r.id] ?? 1) * perHour} coin</span>
-                    <Button size="sm" variant="outline" disabled={extending === r.id || (extendHours[r.id] ?? 1) > maxHours || (profile && profile.coins < (extendHours[r.id] ?? 1) * perHour)} onClick={() => extend(r)}>
+                    <Button size="sm" variant="outline" disabled={extending === r.id || (extendHours[r.id] ?? 1) > maxHours || (!!profile && profile.coins < (extendHours[r.id] ?? 1) * perHour)} onClick={() => extend(r)}>
                       {extending === r.id ? <Loader2 className="w-3 h-3 animate-spin" /> : <><Clock className="w-3 h-3 mr-1" />Gia hạn</>}
                     </Button>
                   </div>

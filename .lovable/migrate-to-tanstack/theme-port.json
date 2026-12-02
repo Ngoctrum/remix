@@ -1,0 +1,234 @@
+{
+ "customizations": [
+  {
+   "token": "--sakura",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--sakura-glow",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--mint",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--mint-glow",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--navy",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--navy-light",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--purple",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--purple-glow",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--gold",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--gold-glow",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--forest",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--gradient-mint",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--gradient-sakura",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--gradient-gold",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--gradient-aurora",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--shadow-mint",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--shadow-sakura",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--shadow-glow",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--font-heading",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--font-body",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--font-anime",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--radius",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "text-gradient-mint",
+   "source": "src/index.css + tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "text-gradient-sakura",
+   "source": "src/index.css + tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "text-gradient-gold",
+   "source": "src/index.css + tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "text-gradient-aurora",
+   "source": "src/index.css + tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "bg-gradient-mint",
+   "source": "src/index.css + tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "bg-gradient-sakura",
+   "source": "src/index.css + tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "bg-gradient-gold",
+   "source": "src/index.css + tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "bg-gradient-aurora",
+   "source": "src/index.css + tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "shadow-mint",
+   "source": "src/index.css + tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "shadow-sakura",
+   "source": "src/index.css + tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "shadow-glow",
+   "source": "src/index.css + tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "glass",
+   "source": "src/index.css + tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "glass-sakura",
+   "source": "src/index.css + tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "glow-border",
+   "source": "src/index.css + tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "glow-border-sakura",
+   "source": "src/index.css + tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "font-anime",
+   "source": "src/index.css + tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "animate-sakura",
+   "source": "src/index.css + tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "animate-sparkle",
+   "source": "src/index.css + tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "animate-pulse-glow",
+   "source": "src/index.css + tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "animate-pulse-sakura",
+   "source": "src/index.css + tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "animate-float",
+   "source": "src/index.css + tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "animate-coin-spin",
+   "source": "src/index.css + tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "animate-wiggle",
+   "source": "src/index.css + tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "container",
+   "source": "src/index.css + tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  }
+ ]
+}

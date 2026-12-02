@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
 import { Camera, Coins, ListTodo, Gift, CalendarCheck, TrendingUp, Save, Sparkles, Award } from 'lucide-react';
 import mascot from '@/assets/mascot.png';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router-compat';
 import GDPRActions from '@/components/GDPRActions';
 
 export default function Profile() {

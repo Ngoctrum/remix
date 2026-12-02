@@ -1,0 +1,15 @@
+{"functions": [
+  {"name": "activation-assistance", "classification": "internal-only (custom response: SSE stream)", "signal": "called from src/components/ActivationAssistance.tsx", "outcome": "migrated"},
+  {"name": "detect-suspicious", "classification": "internal-only", "signal": "called from src/pages/AdminFraud.tsx", "outcome": "migrated"},
+  {"name": "diagnose-link-error", "classification": "internal-only", "signal": "called from src/pages/Admin.tsx", "outcome": "migrated"},
+  {"name": "parent-site", "classification": "internal-only", "signal": "called from Admin.tsx and ShopProductDetail.tsx", "outcome": "migrated"},
+  {"name": "payos-webhook", "classification": "webhook receiver", "signal": "verifies PayOS HMAC signature; URL registered with PayOS", "outcome": "left"},
+  {"name": "sepay-webhook", "classification": "webhook receiver", "signal": "verifies SePay Apikey header; URL registered with SePay", "outcome": "left"},
+  {"name": "shop-api-settings", "classification": "internal-only", "signal": "called from src/pages/AdminApiShop.tsx", "outcome": "migrated"},
+  {"name": "shorten-link", "classification": "internal-only", "signal": "called from Tasks.tsx, LinkTasks.tsx, Admin.tsx", "outcome": "migrated"},
+  {"name": "support", "classification": "internal-only (custom status codes)", "signal": "called via invokeFn from Support/AdminSupport/TopupReceipt", "outcome": "migrated"},
+  {"name": "support-ai", "classification": "internal-only (custom response: SSE stream)", "signal": "called from src/components/SupportAiSuggest.tsx", "outcome": "migrated"},
+  {"name": "topup", "classification": "internal-only", "signal": "called via invokeFn from TopUp.tsx and AdminApiShop.tsx", "outcome": "migrated"},
+  {"name": "ugphone", "classification": "internal-only (custom status 423)", "signal": "called from UgphoneActivate, AdminShop, use-activation-history", "outcome": "migrated"},
+  {"name": "xcloud", "classification": "internal-only (custom status 423)", "signal": "called via invokeFn from XCloudRent/XCloudControl/AdminApiShop", "outcome": "migrated"}
+]}

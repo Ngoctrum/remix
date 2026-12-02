@@ -1,3 +1,4 @@
+import { invokeApi } from '@/lib/api';
 import { useEffect, useState, useMemo } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
@@ -17,7 +18,7 @@ import {
   Download, Search, Filter, Link as LinkIcon, Bot, Power, Save
 } from 'lucide-react';
 import mascot from '@/assets/mascot.png';
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { Navigate, useLocation } from '@/lib/router-compat';
 import ShopAdmin from './AdminShop';
 import AdminApiShop from './AdminApiShop';
 import AdminSupport from './AdminSupport';
@@ -865,7 +866,7 @@ function AdminSettings() {
   const testProvider = async (key: string) => {
     const provider = key.replace('_api_token', '');
     setTesting(key);
-    const { data, error } = await supabase.functions.invoke('shorten-link', { body: { url: 'https://example.com/?mora-test=1', provider } });
+    const { data, error } = await invokeApi('shorten-link', { body: { url: 'https://example.com/?mora-test=1', provider } });
     let msg = data?.error as string | undefined;
     if (error && !msg) {
       try { msg = (await (error as any).context?.json())?.error; } catch { /* ignore */ }
@@ -882,7 +883,7 @@ function AdminSettings() {
   const runDiagnosis = async () => {
     if (diagMsg.trim().length < 3) { toast.error('Nhập thông báo lỗi trước'); return; }
     setDiagLoading(true); setDiag(null);
-    const { data, error } = await supabase.functions.invoke('diagnose-link-error', { body: { provider: diagProvider, message: diagMsg } });
+    const { data, error } = await invokeApi('diagnose-link-error', { body: { provider: diagProvider, message: diagMsg } });
     let err = data?.error as string | undefined;
     if (error && !err) { try { err = (await (error as any).context?.json())?.error; } catch { /* ignore */ } }
     if (err || error || !data?.cause) toast.error(err || 'Không phân tích được');
@@ -900,7 +901,7 @@ function AdminSettings() {
   const checkParent = async () => {
     setCheckingParent(true);
     try {
-      const { data, error } = await supabase.functions.invoke('parent-site', { body: { action: 'test' } });
+      const { data, error } = await invokeApi('parent-site', { body: { action: 'test' } });
       setParentConnection({ ok: !error && data?.connected === true, msg: data?.message || data?.error || await parentError(error) || 'Không kiểm tra được kết nối. Hãy đăng nhập tài khoản quản trị.' });
     } catch {
       setParentConnection({ ok: false, msg: 'Không kiểm tra được kết nối. Vui lòng thử lại.' });
@@ -909,7 +910,7 @@ function AdminSettings() {
   const syncParent = async () => {
     setSyncing(true);
     try {
-      const { data, error } = await supabase.functions.invoke('parent-site', { body: { action: 'sync' } });
+      const { data, error } = await invokeApi('parent-site', { body: { action: 'sync' } });
       if (error || data?.error) toast.error(data?.error || await parentError(error) || 'Không lấy được hàng');
       else toast.success(`Đã cập nhật ${data.synced} sản phẩm (1 coin = ${data.rate}đ, +${data.markup}%)`);
     } catch { toast.error('Không liên lạc được ShopCloudPhone. Vui lòng thử lại.'); }
@@ -1002,7 +1003,7 @@ function AdminSettings() {
                   )}
                   {testResults[key] && !testResults[key].ok && (
                     <button type="button" className="text-xs underline text-muted-foreground hover:text-foreground"
-                      onClick={() => { setDiagProvider(key.replace('_api_token', '')); setDiagMsg(testResults[key].msg); document.getElementById('ai-diagnose')?.scrollIntoView({ behavior: 'smooth' }); }}>
+                      onClick={() => { setDiagProvider(key.replace('_api_token', '')); setDiagMsg(testResults[key]?.msg ?? ''); document.getElementById('ai-diagnose')?.scrollIntoView({ behavior: 'smooth' }); }}>
                       Hỏi AI
                     </button>
                   )}
@@ -1032,9 +1033,9 @@ function AdminSettings() {
           {checkingParent ? 'Đang kiểm tra...' : 'Kiểm tra ShopCloudPhone'}
         </Button>
         {parentConnection && <p role="status" className={`text-sm mt-2 break-words ${parentConnection.ok ? 'text-primary' : 'text-destructive'}`}>{parentConnection.msg}</p>}
-        {(Number(settings.scp_vnd_per_coin) > 0) && (
+        {(Number(settings['scp_vnd_per_coin']) > 0) && (
           <p className="text-xs text-muted-foreground mt-2">
-            Ví dụ: hàng 10.000đ → {Math.ceil(10000 * (1 + (Number(settings.scp_markup_percent) || 30) / 100) / Number(settings.scp_vnd_per_coin))} coin. Lưu cài đặt trước rồi bấm lấy hàng để cập nhật giá.
+            Ví dụ: hàng 10.000đ → {Math.ceil(10000 * (1 + (Number(settings['scp_markup_percent']) || 30) / 100) / Number(settings['scp_vnd_per_coin']))} coin. Lưu cài đặt trước rồi bấm lấy hàng để cập nhật giá.
           </p>
         )}
       </div>
@@ -1478,7 +1479,7 @@ function AdminBulkMessage() {
         <div>
           <Label className="font-anime text-xs">Nội dung</Label>
           <textarea value={message} onChange={e => setMessage(e.target.value)} placeholder="Nội dung thông báo..."
-            className="w-full bg-input/50 rounded-xl mt-1 p-3 text-sm border border-border/50 min-h-[100px] resize-none focus:outline-none focus:ring-2 focus:ring-primary" />
+            className="w-full bg-input/50 rounded-xl mt-1 p-3 text-sm border border-border/50 min-h-[100px] resize-none focus:outline-hidden focus:ring-2 focus:ring-primary" />
         </div>
         <Button onClick={sendBulk} disabled={sending} className="bg-gradient-sakura text-primary-foreground font-anime rounded-xl w-full">
           {sending ? '⏳ Đang gửi...' : '📢 Gửi cho tất cả users'}
@@ -1548,6 +1549,8 @@ function AdminPageWrapper({ children, title }: { children: React.ReactNode; titl
 /* ─────────── MAIN EXPORT ─────────── */
 export default function Admin() {
   const { isAdmin, loading } = useAuth();
+  const { pathname } = useLocation();
+  const adminSection = pathname.replace(/^\/admin\/?/, "").split("/")[0] ?? "";
 
   if (loading) {
     return (
@@ -1572,26 +1575,28 @@ export default function Admin() {
 
   return (
     <AdminLayout>
-      <Routes>
-        <Route index element={<AdminPageWrapper><AdminOverview /></AdminPageWrapper>} />
-        <Route path="users" element={<AdminPageWrapper title="QUẢN LÝ USERS"><AdminUsers /></AdminPageWrapper>} />
-        <Route path="tasks" element={<AdminPageWrapper title="QUẢN LÝ TASKS"><AdminTasks /></AdminPageWrapper>} />
-        <Route path="rewards" element={<AdminPageWrapper title="QUẢN LÝ REWARDS"><AdminRewards /></AdminPageWrapper>} />
-        <Route path="approvals" element={<AdminPageWrapper title="PHÊ DUYỆT"><AdminApprovals /></AdminPageWrapper>} />
-        <Route path="logs" element={<AdminPageWrapper title="AUDIT LOG"><AdminLogs /></AdminPageWrapper>} />
-        <Route path="fraud" element={<AdminPageWrapper title="RÀ SOÁT HOẠT ĐỘNG"><AdminFraud /></AdminPageWrapper>} />
-        <Route path="analytics" element={<AdminPageWrapper title="ANALYTICS"><AdminAnalytics /></AdminPageWrapper>} />
-        <Route path="bulk-message" element={<AdminPageWrapper title="GỬI THÔNG BÁO"><AdminBulkMessage /></AdminPageWrapper>} />
-        <Route path="achievements" element={<AdminPageWrapper title="QUẢN LÝ THÀNH TỰU"><AdminAchievements /></AdminPageWrapper>} />
-        <Route path="system" element={<AdminPageWrapper title="HỆ THỐNG & BẢO MẬT"><AdminSystem /></AdminPageWrapper>} />
-        <Route path="link-tasks" element={<AdminPageWrapper title="QUẢN LÝ VƯỢT LINK"><AdminLinkTasks /></AdminPageWrapper>} />
-        <Route path="automation" element={<AdminPageWrapper title="QUY TẮC TỰ ĐỘNG"><AdminAutomation /></AdminPageWrapper>} />
-        <Route path="settings" element={<AdminPageWrapper title="CÀI ĐẶT"><AdminSettings /></AdminPageWrapper>} />
-        <Route path="shop/*" element={<ShopAdmin />} />
-        <Route path="api-shop" element={<AdminApiShop />} />
-        <Route path="support" element={<AdminSupport />} />
-        <Route path="*" element={<Navigate to="/admin" replace />} />
-      </Routes>
+      {(() => {
+        switch (adminSection) {
+          case "": return <AdminPageWrapper><AdminOverview /></AdminPageWrapper>;
+          case "users": return <AdminPageWrapper title="QUẢN LÝ USERS"><AdminUsers /></AdminPageWrapper>;
+          case "tasks": return <AdminPageWrapper title="QUẢN LÝ TASKS"><AdminTasks /></AdminPageWrapper>;
+          case "rewards": return <AdminPageWrapper title="QUẢN LÝ REWARDS"><AdminRewards /></AdminPageWrapper>;
+          case "approvals": return <AdminPageWrapper title="PHÊ DUYỆT"><AdminApprovals /></AdminPageWrapper>;
+          case "logs": return <AdminPageWrapper title="AUDIT LOG"><AdminLogs /></AdminPageWrapper>;
+          case "fraud": return <AdminPageWrapper title="RÀ SOÁT HOẠT ĐỘNG"><AdminFraud /></AdminPageWrapper>;
+          case "analytics": return <AdminPageWrapper title="ANALYTICS"><AdminAnalytics /></AdminPageWrapper>;
+          case "bulk-message": return <AdminPageWrapper title="GỬI THÔNG BÁO"><AdminBulkMessage /></AdminPageWrapper>;
+          case "achievements": return <AdminPageWrapper title="QUẢN LÝ THÀNH TỰU"><AdminAchievements /></AdminPageWrapper>;
+          case "system": return <AdminPageWrapper title="HỆ THỐNG & BẢO MẬT"><AdminSystem /></AdminPageWrapper>;
+          case "link-tasks": return <AdminPageWrapper title="QUẢN LÝ VƯỢT LINK"><AdminLinkTasks /></AdminPageWrapper>;
+          case "automation": return <AdminPageWrapper title="QUY TẮC TỰ ĐỘNG"><AdminAutomation /></AdminPageWrapper>;
+          case "settings": return <AdminPageWrapper title="CÀI ĐẶT"><AdminSettings /></AdminPageWrapper>;
+          case "shop": return <ShopAdmin />;
+          case "api-shop": return <AdminApiShop />;
+          case "support": return <AdminSupport />;
+          default: return <Navigate to="/admin" replace />;
+        }
+      })()}
     </AdminLayout>
   );
 }

@@ -168,11 +168,11 @@ function HourlyConfig() {
   });
   const f = form ?? q.data;
   const save = async () => {
-    if (!f || f.coins_per_hour < 0 || f.max_hours < 1 || !f.package_code) return toast.error('Kiểm tra lại giá, gói máy và số giờ tối đa.');
+    if (!f || f.coins_per_hour < 0 || f.max_hours < 1 || !f.package_code) { toast.error('Kiểm tra lại giá, gói máy và số giờ tối đa.'); return; }
     const { error } = await supabase.from('xcloud_config').update({
       coins_per_hour: Number(f.coins_per_hour), max_hours: Number(f.max_hours), package_code: f.package_code.trim(), is_active: f.is_active, updated_at: new Date().toISOString(),
     }).eq('id', true);
-    if (error) return toast.error('Không lưu được.');
+    if (error) { toast.error('Không lưu được.'); return; }
     toast.success('Đã lưu giá thuê theo giờ');
     setForm(null);
     qc.invalidateQueries({ queryKey: ['xcloud-config'] });
@@ -212,7 +212,7 @@ function Plans() {
   const freePackages = (overview.data?.packages ?? []).filter((p: any) => p.free_hours);
 
   const save = async () => {
-    if (!form.name.trim() || !form.package_code || form.rental_hours < 1 || form.price_coins < 0) return toast.error('Điền đủ tên, gói máy, số giờ và giá.');
+    if (!form.name.trim() || !form.package_code || form.rental_hours < 1 || form.price_coins < 0) { toast.error('Điền đủ tên, gói máy, số giờ và giá.'); return; }
     setSaving(true);
     const row = {
       name: form.name.trim(), description: form.description?.trim() || null, package_code: form.package_code,
@@ -220,7 +220,7 @@ function Plans() {
     };
     const { error } = form.id ? await supabase.from('xcloud_plans').update(row).eq('id', form.id) : await supabase.from('xcloud_plans').insert(row);
     setSaving(false);
-    if (error) return toast.error('Không lưu được gói thuê.');
+    if (error) { toast.error('Không lưu được gói thuê.'); return; }
     toast.success('Đã lưu gói thuê');
     setForm(null);
     qc.invalidateQueries({ queryKey: ['xcloud-plans-admin'] });
@@ -230,7 +230,7 @@ function Plans() {
   const remove = async (id: string) => {
     if (!confirm('Xoá gói thuê này?')) return;
     const { error } = await supabase.from('xcloud_plans').delete().eq('id', id);
-    if (error) return toast.error('Không xoá được.');
+    if (error) { toast.error('Không xoá được.'); return; }
     qc.invalidateQueries({ queryKey: ['xcloud-plans-admin'] });
   };
 

@@ -1,5 +1,5 @@
 
-- AI calls go through `@lovable.dev/ai-gateway` inside edge functions only (admin fraud review in `detect-suspicious`); the client never holds prompts or keys.
+- AI calls go through `@lovable.dev/ai-gateway` inside server-only code (src/lib/edge/*.server.ts) only (admin fraud review in `detect-suspicious`); the client never holds prompts or keys.
 - Store supplier activation codes in a service-only mapping table and replace new stock credentials through a database trigger; this covers both manual stock and supplier purchases without exposing supplier codes in purchase results.
 - Resolve activation aliases against sold stock ownership in the edge function and redact supplier codes from responses; short aliases are not authorization credentials.
 - Trial classification runs locally using the provider's published creation-time rules; account data does not need an API key or leave the browser.
@@ -18,3 +18,5 @@
 - Support tickets, top-up rechecks, payment reviews and code locks are written only by the `support` edge function (staff actions gated by `is_staff`, logged to `admin_action_log`); clients only read their own rows so status and credits can't be forged.
 - Locked UGPhone codes and XCloud rentals are refused inside the `ugphone` and `xcloud` functions (HTTP 423) and by the stock sale trigger, so every path honours a lock.
 - Staff AI ticket suggestions stream from the staff-only `support-ai` edge function via `@lovable.dev/ai-gateway` streamResponse; staff review before sending, nothing is auto-sent.
+- The app runs on TanStack Start: pages are file routes in src/routes/ wrapping src/pages components; react-router-style calls go through src/lib/router-compat.tsx so existing call sites keep working.
+- Former edge functions now run as app server routes (/api/<name> in src/routes/api/, handler code in src/lib/edge/*.server.ts, called via invokeApi in src/lib/api.ts); only payos-webhook and sepay-webhook stay as edge functions because PayOS/SePay call their fixed URLs.

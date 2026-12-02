@@ -49,7 +49,7 @@ export default function CoinHistory() {
 
       <div className="space-y-2">
         {history.map(item => {
-          const config = typeConfig[item.type] || typeConfig.earn;
+          const config = typeConfig[item.type] ?? typeConfig['earn']!;
           const Icon = config.icon;
           return (
             <div key={item.id} className="glass rounded-2xl p-3 sm:p-4 flex items-center justify-between relative overflow-hidden">

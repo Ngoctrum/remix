@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams } from '@/lib/router-compat';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, ExternalLink, Loader2, Maximize2 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -18,7 +18,7 @@ export default function XCloudControl() {
     queryKey: ['xcloud-rental', id, user?.id],
     enabled: !!user && !!id,
     queryFn: async () => {
-      const { data, error } = await supabase.from('xcloud_rentals').select('*').eq('id', id).eq('user_id', user.id).maybeSingle();
+      const { data, error } = await supabase.from('xcloud_rentals').select('*').eq('id', id!).eq('user_id', user!.id).maybeSingle();
       if (error) throw error;
       return data;
     },

@@ -1,3 +1,4 @@
+import { invokeApi } from '@/lib/api';
 import { useEffect, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import AdminLayout from '@/components/AdminLayout';
@@ -458,7 +459,7 @@ function OrdersTab() {
     setRequestError('');
     if (error) toast.error('Không tải được đơn hàng');
     if (data?.length) {
-      const { data: requests, error: readError } = await supabase.functions.invoke('ugphone', { body: { action: 'admin_order_requests', order_ids: data.map(order => order.id) } });
+      const { data: requests, error: readError } = await invokeApi('ugphone', { body: { action: 'admin_order_requests', order_ids: data.map(order => order.id) } });
       if (readError || requests?.error) setRequestError('Không tải được Request ID. Vui lòng thử làm mới.');
       else setRequestIds(Object.fromEntries((requests?.orders ?? []).map((order: { order_id: string; request_id: string | null }) => [order.order_id, order.request_id])));
     }

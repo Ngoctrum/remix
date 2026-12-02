@@ -1,3 +1,4 @@
+import { invokeApi } from '@/lib/api';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
@@ -32,7 +33,7 @@ export function useActivationHistory(enabled = true) {
   const refresh = useCallback(async () => {
     if (!user) return;
     setRefreshing(true);
-    const { error: remoteError } = await supabase.functions.invoke('ugphone', { body: { action: 'refresh_history' } });
+    const { error: remoteError } = await invokeApi('ugphone', { body: { action: 'refresh_history' } });
     await load();
     if (remoteError) setError('Chưa cập nhật được trạng thái mới; đang hiển thị lần ghi nhận gần nhất');
     setRefreshing(false);

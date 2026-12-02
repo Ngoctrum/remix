@@ -5,7 +5,7 @@ import UserLayout from '@/components/UserLayout';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from 'sonner';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router-compat';
 import { activationLabels, useActivationHistory } from '@/hooks/use-activation-history';
 import {
   ShoppingBag, Copy, Star, Shield, Clock, CheckCircle, XCircle, Loader2, Eye, EyeOff, RefreshCw, Smartphone
@@ -128,7 +128,7 @@ export default function ShopOrders() {
         ) : (
           <div className="space-y-3">
             {orders.map(order => {
-              const status = statusConfig[order.status] || statusConfig.pending;
+              const status = statusConfig[order.status] ?? statusConfig['pending']!;
               const StatusIcon = status.icon;
               const warrantyActive = order.warranty_expires_at && new Date(order.warranty_expires_at) > new Date();
               const activation = activations.find(item => item.stock_item_id === order.stock_item_id);

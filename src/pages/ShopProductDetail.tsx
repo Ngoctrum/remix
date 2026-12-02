@@ -1,5 +1,6 @@
+import { invokeApi } from '@/lib/api';
 import { useEffect, useState, useCallback } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate } from '@/lib/router-compat';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import UserLayout from '@/components/UserLayout';
@@ -159,11 +160,11 @@ export default function ShopProductDetail() {
     setBuying(true);
     try {
       const { data, error } = (product as any).external_id
-        ? await supabase.functions.invoke('parent-site', { body: { action: 'buy', product_id: product.id, coupon_code: couponCode || null } })
+        ? await invokeApi('parent-site', { body: { action: 'buy', product_id: product.id, coupon_code: couponCode || null } })
         : await supabase.rpc('shop_purchase', {
             _user_id: user.id,
             _product_id: product.id,
-            _coupon_code: couponCode || null,
+            ...(couponCode ? { _coupon_code: couponCode } : {}),
           });
       if (error) throw error;
       const result = data as any;

@@ -108,8 +108,7 @@ export default function Tasks() {
       const siteUrl = window.location.origin;
       const verifyUrl = `${siteUrl}/coin/verify?task=${task.id}`;
       const { data: session } = await supabase.auth.getSession();
-      const projectId = import.meta.env.VITE_SUPABASE_PROJECT_ID;
-      const resp = await fetch(`https://${projectId}.supabase.co/functions/v1/shorten-link`, {
+      const resp = await fetch('/api/shorten-link', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

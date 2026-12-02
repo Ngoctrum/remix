@@ -1,3 +1,4 @@
+import { invokeApi } from '@/lib/api';
 import { useEffect, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
@@ -51,16 +52,16 @@ export default function AdminFraud() {
 
   const analyze = async () => {
     const sources = [useLogins && 'logins', useCoins && 'coins'].filter(Boolean);
-    if (!sources.length) return toast.error('Chọn ít nhất một loại nhật ký');
+    if (!sources.length) { toast.error('Chọn ít nhất một loại nhật ký'); return; }
     setAnalyzing(true);
-    const { data, error } = await supabase.functions.invoke('detect-suspicious', {
+    const { data, error } = await invokeApi('detect-suspicious', {
       body: { days: Number(days), user_id: userId === 'all' ? null : userId, sources },
     });
     setAnalyzing(false);
     if (error || data?.error) {
       let msg = data?.error;
       try { msg = msg ?? (await (error as any)?.context?.json())?.error; } catch { /* ignore */ }
-      return toast.error(msg ?? 'Phân tích thất bại');
+      { toast.error(msg ?? 'Phân tích thất bại'); return; }
     }
     setReport(data);
   };
@@ -121,7 +122,7 @@ export default function AdminFraud() {
               <p className="text-sm"><span className="text-primary font-semibold">Đề xuất:</span> {f.recommendation}</p>
               {f.stats && (
                 <p className="text-xs text-muted-foreground">
-                  Đăng nhập {f.stats.logins} (sai {f.stats.failed_logins}) · {f.stats.distinct_ips} IP · Kiếm {f.stats.earned} · Tiêu {f.stats.spent} · Số dư {f.stats.balance}
+                  Đăng nhập {f.stats['logins']} (sai {f.stats['failed_logins']}) · {f.stats['distinct_ips']} IP · Kiếm {f.stats['earned']} · Tiêu {f.stats['spent']} · Số dư {f.stats['balance']}
                 </p>
               )}
             </div>

@@ -1,7 +1,8 @@
+import { invokeApi } from '@/lib/api';
 import { supabase } from '@/integrations/supabase/client';
 
 export async function invokeFn<T = any>(name: string, body: Record<string, unknown>): Promise<T> {
-  const { data, error } = await supabase.functions.invoke(name, { body });
+  const { data, error } = await invokeApi(name, { body });
   if (error) {
     const payload = error.context instanceof Response ? await error.context.json().catch(() => null) : null;
     throw new Error(typeof payload?.error === 'string' ? payload.error : 'Hệ thống đang gặp sự cố, vui lòng thử lại sau');

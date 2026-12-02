@@ -1,3 +1,4 @@
+import { invokeApi } from '@/lib/api';
 import { useEffect, useRef, useState } from 'react';
 import { Sparkles, Square } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
@@ -19,7 +20,7 @@ export default function ActivationAssistance({ activationId, publicCode }: { act
     controller.current = abort;
     setBusy(true); setAnswer(''); setError('');
     try {
-      const { data, error: invokeError } = await supabase.functions.invoke('activation-assistance', { body: { description: description.trim(), ...(activationId ? { activation_id: activationId } : {}) }, signal: abort.signal });
+      const { data, error: invokeError } = await invokeApi('activation-assistance', { body: { description: description.trim(), ...(activationId ? { activation_id: activationId } : {}) }, signal: abort.signal });
       if (invokeError) {
         let message = 'Không thể kết nối Lovable AI';
         const response = invokeError.context;

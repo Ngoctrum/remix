@@ -1,3 +1,4 @@
+import { invokeApi } from '@/lib/api';
 import { useRef, useState } from 'react';
 import UserLayout from '@/components/UserLayout';
 import { supabase } from '@/integrations/supabase/client';
@@ -9,7 +10,7 @@ import { Smartphone, Loader2, RefreshCw, Upload, Copy, Download } from 'lucide-r
 import { classifyTrial, splitTrialRecords, type TrialRecord } from '@/lib/trial-check';
 import ActivationHistory from '@/components/ActivationHistory';
 import ActivationAssistance from '@/components/ActivationAssistance';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams } from '@/lib/router-compat';
 
 const SERVERS = [
   { name: 'Singapore', flag: '🇸🇬' }, { name: 'Hong Kong', flag: '🇭🇰' }, { name: 'Japan', flag: '🇯🇵' },
@@ -17,7 +18,7 @@ const SERVERS = [
 ];
 const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
 const call = async (body: Record<string, unknown>) => {
-  const { data, error } = await supabase.functions.invoke('ugphone', { body });
+  const { data, error } = await invokeApi('ugphone', { body });
   if (error) {
     const payload = error.context instanceof Response ? await error.context.json().catch(() => null) : null;
     throw new Error(typeof payload?.error === 'string' ? payload.error : 'Hệ thống đang gặp sự cố, vui lòng thử lại sau');
@@ -69,7 +70,7 @@ export default function UgphoneActivate() {
   };
 
   const activate = async () => {
-    if (!code.trim()) return toast.error('Vui lòng nhập code');
+    if (!code.trim()) { toast.error('Vui lòng nhập code'); return; }
     setBusy(true); setStorage(''); setResult(null); setStep('Đang gửi code...');
     try {
       let r = await call({ action: 'redeem', code: code.trim() });
@@ -90,7 +91,7 @@ export default function UgphoneActivate() {
   };
 
   const lookup = async () => {
-    if (!code.trim()) return toast.error('Vui lòng nhập code');
+    if (!code.trim()) { toast.error('Vui lòng nhập code'); return; }
     setBusy(true); setStorage(''); setResult(null); setStep('Đang tra cứu...');
     try {
       const r = await call({ action: 'lookup', code: code.trim() });
@@ -124,7 +125,7 @@ export default function UgphoneActivate() {
   };
 
   const buy = async () => {
-    if (!server) return toast.error('Vui lòng chọn server');
+    if (!server) { toast.error('Vui lòng chọn server'); return; }
     setBusy(true); setResult(null);
     try {
       const r = await call({ action: 'buy', code: code.trim(), server, data: storage });
@@ -146,7 +147,7 @@ export default function UgphoneActivate() {
         </div>
 
         {view === 'history' && <ActivationHistory onLookup={value => { setCode(value); setView('lookup'); }} onSupport={record => { setSupportId(record.id); setSupportCode(record.public_code); setView('support'); }} />}
-        {view === 'support' && <ActivationAssistance activationId={supportId} publicCode={supportCode} />}
+        {view === 'support' && <ActivationAssistance {...(supportId ? { activationId: supportId } : {})} {...(supportCode ? { publicCode: supportCode } : {})} />}
 
         {(view === 'activate' || view === 'lookup') && <section className="py-4 space-y-3">
           <h2 className="font-heading flex items-center gap-2"><Smartphone className="w-5 h-5 text-sakura" /> {view === 'activate' ? 'KÍCH HOẠT' : 'TRA CỨU KẾT QUẢ'}</h2>

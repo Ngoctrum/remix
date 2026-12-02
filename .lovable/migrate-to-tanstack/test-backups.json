@@ -1,0 +1,1 @@
+{ "files": ["activation-codes.integration.sql","activation-codes.test.ts","activation-tracking.test.ts","admin-order-requests.test.ts","example.test.ts","extension-session.test.ts","payos.test.ts","setup.ts","shopcloudphone.test.ts","xcloud-hours.test.ts","xcloud.test.ts","support.test.ts"] }

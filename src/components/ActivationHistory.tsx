@@ -1,7 +1,7 @@
 import { RefreshCw, Search, Sparkles, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { activationLabels, type ActivationRecord, useActivationHistory } from '@/hooks/use-activation-history';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router-compat';
 
 export default function ActivationHistory({ onLookup, onSupport }: { onLookup: (code: string) => void; onSupport: (record: ActivationRecord) => void }) {
   const { records, loading, refreshing, error, refresh } = useActivationHistory();

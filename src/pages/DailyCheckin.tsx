@@ -20,16 +20,17 @@ export default function DailyCheckin() {
     supabase.from('daily_checkins').select('*').eq('user_id', user.id)
       .order('checked_in_at', { ascending: false }).limit(1)
       .then(({ data }) => {
-        if (data && data.length > 0) {
+        const last = data?.[0];
+        if (last) {
           const today = new Date().toISOString().split('T')[0];
-          if (data[0].checked_in_at === today) {
+          if (last.checked_in_at === today) {
             setTodayDone(true);
-            setStreak(data[0].streak);
+            setStreak(last.streak);
           } else {
             // Check if yesterday to show current streak
             const yesterday = new Date(Date.now() - 86400000).toISOString().split('T')[0];
-            if (data[0].checked_in_at === yesterday) {
-              setStreak(data[0].streak);
+            if (last.checked_in_at === yesterday) {
+              setStreak(last.streak);
             }
           }
         }

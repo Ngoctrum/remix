@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams } from '@/lib/router-compat';
 import AdminLayout from '@/components/AdminLayout';
 import TicketThread from '@/components/TicketThread';
 import SupportAiSuggest from '@/components/SupportAiSuggest';
