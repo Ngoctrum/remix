@@ -1,23 +1,30 @@
+<!-- LOVABLE:BEGIN -->
+> [!IMPORTANT]
+> This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
+> published git history — force pushing, or rebasing/amending/squashing commits
+> that are already pushed — as it rewrites history on Lovable's side and the
+> user will likely lose their project history.
+>
+> Commits you push to the connected branch sync back to Lovable and show up in
+> the editor, so keep the branch in a working state.
 
-- AI calls go through `@lovable.dev/ai-gateway` inside server-only code (src/lib/edge/*.server.ts) only (admin fraud review in `detect-suspicious`); the client never holds prompts or keys.
-- Store supplier activation codes in a service-only mapping table and replace new stock credentials through a database trigger; this covers both manual stock and supplier purchases without exposing supplier codes in purchase results.
-- Resolve activation aliases against sold stock ownership in the edge function and redact supplier codes from responses; short aliases are not authorization credentials.
-- Trial classification runs locally using the provider's published creation-time rules; account data does not need an API key or leave the browser.
-- New user activation assistance streams through the AI SDK Responses adapter in an authenticated edge function; existing admin AI clients and models stay unchanged.
-- Activation tracking is separate from purchase settlement and is writable only by server functions; user history and order views share owner-scoped reads and foreground status refreshes.
-- Normalize provider request_status and explicit device success flags in shared tracking; reject repeat provider purchases after a device is ready so activation, lookup, history, and orders agree.
-- Keep AI activation support denials in a service-only access-state table; reloads and repeated submissions must not replay a blocked provider call.
-- Validate ShopCloudPhone responses through the shared parser and diagnose connectivity with an admin-only catalog read; this avoids purchases during checks and keeps provider error contents private.
-- Admin order Request IDs are read through a server-verified admin action that selects only order links and request IDs; the private supplier mapping retains its service-only grants.
-- Keep the UGPhone paste-to-login extension in extension/ with a packaged ZIP in public/; use a service worker for tab navigation and injection so closing the popup does not interrupt login, with no persisted session data or new API endpoints.
-- Supplier credentials are managed in Admin → API Shop and stored in a service-only settings table; edge functions read them via `_shared/shop-settings.ts` (saved value first, same-named secret as fallback) and never return stored values.
-- XCloudPhone rentals reserve coins in a database function, rent with promotional free hours through the renter API token, and create the customer control link through a web-session login (share links reject API tokens); failures refund automatically and admins can paste a link or refund.
-- XCloudPhone hourly rent/extend checks remaining promo hours before charging, charges via `xcloud_reserve_hours`/`xcloud_charge_extend`, and refunds via service-only `xcloud_refund_extend` when the provider fails; auto-renew is never set.
-- Customers control XCloud Phone devices inside the site at /xcloud/control/:id (share link embedded in an iframe; the provider allows framing); extend creates the share link when it is missing.
-- Bank top-ups use PayOS hosted payment links created by the authenticated `topup` function with server-held Client ID, API Key, and Checksum Key; public `payos-webhook` verifies the HMAC signature and credits through service-only `payos_credit`, deduped by PayOS order code so each order credits once. The legacy SePay endpoint remains only for previously created pending top-ups.
-- Support tickets, top-up rechecks, payment reviews and code locks are written only by the `support` edge function (staff actions gated by `is_staff`, logged to `admin_action_log`); clients only read their own rows so status and credits can't be forged.
-- Locked UGPhone codes and XCloud rentals are refused inside the `ugphone` and `xcloud` functions (HTTP 423) and by the stock sale trigger, so every path honours a lock.
-- Staff AI ticket suggestions stream from the staff-only `support-ai` edge function via `@lovable.dev/ai-gateway` streamResponse; staff review before sending, nothing is auto-sent.
-- The app runs on TanStack Start: pages are file routes in src/routes/ wrapping src/pages components; react-router-style calls go through src/lib/router-compat.tsx so existing call sites keep working.
-- Former edge functions now run as app server routes (/api/<name> in src/routes/api/, handler code in src/lib/edge/*.server.ts, called via invokeApi in src/lib/api.ts); only payos-webhook and sepay-webhook stay as edge functions because PayOS/SePay call their fixed URLs.
-- Per-user UI choices (open tab, filters) persist in owner-scoped public.user_preferences via src/hooks/use-user-preference.ts; URL params still win so shared links keep working.
+## What Lovable manages
+
+Rules outside this block are the project's own. Change the pieces below in
+Lovable, not by hand. With the [Lovable MCP](https://mcp.lovable.dev)
+connected, `send_message` asks Lovable to do it; otherwise ask the user to
+use the editor.
+
+- **Database.** Do not add or edit `supabase/migrations/` or `drizzle/`.
+  Ask Lovable to change the schema.
+- **Generated files.** Do not edit a file whose header says it is automatically
+  generated.
+- **AI gateway.** Keep model calls on Lovable's gateway, and keep
+  `LOVABLE_API_KEY` out of browser code.
+- **Connectors.** Lovable provides native connectors. `list_connectors` shows
+  which are enabled; `add_connector` only returns the dashboard link. When a
+  connector is enabled, calls go through the connector gateway and need
+  `LOVABLE_API_KEY`. When Lovable does not provide one, users can bring their
+  own key and store it in Secrets.
+- **Secrets.** Lovable manages them. Do not put secret values in the repo.
+<!-- LOVABLE:END -->
