@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "events": {
+    "project.payos_payment_failed": {
+      "event_schema_version": 1,
+      "description": "A PayOS top-up did not go through: the order could not be created, or the member cancelled on PayOS.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "enum": [
+              "cancelled",
+              "create_error"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "type": "object"
+      }
+    },
+    "project.payos_payment_started": {
+      "event_schema_version": 1,
+      "description": "A member created a PayOS top-up order and was sent to the PayOS checkout.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "amount_vnd": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "amount_vnd"
+        ],
+        "type": "object"
+      }
+    },
+    "project.payos_payment_succeeded": {
+      "event_schema_version": 1,
+      "description": "PayOS confirmed a top-up and the coins were credited, seen on the top-up page.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "amount_vnd": {
+            "type": "number"
+          },
+          "coins": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "amount_vnd",
+          "coins"
+        ],
+        "type": "object"
+      }
+    }
+  }
+}

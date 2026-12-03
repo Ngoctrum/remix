@@ -41,6 +41,7 @@ export default function TopUp() {
   useEffect(() => {
     if (!cancelled) return;
     setActive(null);
+    window.__lovableEvents?.track?.('project.payos_payment_failed', { reason: 'cancelled' });
     navigate('/topup', { replace: true });
     toast.info('Bạn đã hủy thanh toán. Chưa có coin nào được cộng.');
   }, [cancelled, navigate]);
@@ -70,6 +71,7 @@ export default function TopUp() {
     if (fresh && fresh.status === 'paid' && notified.current !== fresh.id) {
       notified.current = fresh.id;
       setActive(fresh);
+      window.__lovableEvents?.track?.('project.payos_payment_succeeded', { amount_vnd: fresh.amount_vnd, coins: fresh.coins });
       toast.success(`PayOS đã xác nhận: +${fresh.coins} coin!`);
       refreshProfile();
     }
@@ -86,8 +88,10 @@ export default function TopUp() {
         cancelUrl: `${window.location.origin}/topup?cancelled=1`,
       });
       setActive(result.topup);
+      window.__lovableEvents?.track?.('project.payos_payment_started', { amount_vnd: amount });
       window.location.assign(result.checkoutUrl);
     } catch (error) {
+      window.__lovableEvents?.track?.('project.payos_payment_failed', { reason: 'create_error' });
       toast.error((error as Error).message);
       setCreating(false);
     }
