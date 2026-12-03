@@ -54,7 +54,8 @@ export function paymentRequestSignatureData(input: {
 }
 
 export function payOSConfig() {
-  const env = (globalThis as { Deno?: { env: { get(name: string): string | undefined } } }).Deno?.env;
+  const denoEnv = (globalThis as { Deno?: { env: { get(name: string): string | undefined } } }).Deno?.env;
+  const env = { get: (name: string) => (typeof process !== 'undefined' ? process.env[name] : undefined) || denoEnv?.get(name) };
   const clientId = (env?.get('PAYOS_CLIENT_ID') ?? '').trim();
   const apiKey = (env?.get('PAYOS_API_KEY') ?? '').trim();
   const checksumKey = (env?.get('PAYOS_CHECKSUM_KEY') ?? '').trim();
