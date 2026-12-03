@@ -115,11 +115,11 @@ export default function TopUp() {
                   <Button key={preset} variant={amount === preset ? 'default' : 'outline'} onClick={() => setAmount(preset)}>{vnd(preset)}</Button>
                 ))}
               </div>
-              <label className="block text-sm">Số tiền khác (tối thiểu 10.000đ)
-                <Input type="number" min={10000} step={1000} value={amount} onChange={(event) => setAmount(Math.floor(Number(event.target.value) || 0))} className="mt-1" />
+              <label className="block text-sm">Số tiền khác (tối thiểu 5.000đ)
+                <Input type="number" min={5000} step={1000} value={amount} onChange={(event) => setAmount(Math.floor(Number(event.target.value) || 0))} className="mt-1" />
               </label>
               <p className="text-sm">Nhận được: <b className="text-yellow-400">{Math.floor(amount / rate)} coin</b></p>
-              <Button className="w-full" disabled={creating || amount < 10000} onClick={create}>
+              <Button className="w-full" disabled={creating || amount < 5000} onClick={create}>
                 {creating ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <ExternalLink className="w-4 h-4 mr-2" />}
                 {creating ? 'Đang mở PayOS...' : 'Thanh toán bằng PayOS'}
               </Button>

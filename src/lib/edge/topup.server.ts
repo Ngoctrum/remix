@@ -12,7 +12,7 @@ const Body = z.discriminatedUnion('action', [
   z.object({ action: z.literal('info') }),
   z.object({
     action: z.literal('create'),
-    amount: z.number().int().min(10000).max(50_000_000),
+    amount: z.number().int().min(5000).max(50_000_000),
     returnUrl: httpUrl,
     cancelUrl: httpUrl,
   }),
@@ -33,7 +33,7 @@ export const handle = (async (request: Request): Promise<Response> => {
     if (!user) return json({ error: 'Chưa đăng nhập' }, 401);
 
     const parsed = Body.safeParse(await request.json().catch(() => ({})));
-    if (!parsed.success) return json({ error: 'Thông tin nạp coin không hợp lệ (tối thiểu 10.000đ).' }, 400);
+    if (!parsed.success) return json({ error: 'Thông tin nạp coin không hợp lệ (tối thiểu 5.000đ).' }, 400);
     const service = createClient(url, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
     const { data: setting } = await service.from('admin_settings').select('value').eq('key', 'scp_vnd_per_coin').maybeSingle();
     const rate = Number(setting?.value) || 100;
