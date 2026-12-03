@@ -57,6 +57,13 @@
       "when": 1796270960409,
       "tag": "0007_server_side_review_rating_and_visit_records",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796271232049,
+      "tag": "0008_scope_catalog_reads",
+      "breakpoints": true
     }
   ]
 }
