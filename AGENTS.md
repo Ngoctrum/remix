@@ -24,3 +24,4 @@
 - Product avg_rating is computed by the shop_reviews trigger refresh_product_rating; never write it from the client. Why: shop_products is admin-write only.
 - Reviews require an order owned by the reviewer for that product (RLS); link visits are recorded only by verify_link_completion. Why: block forged ratings and coin farming.
 - Ported server handlers read env through src/lib/edge/_shared/deno-env.ts, which maps SUPABASE_ANON_KEY to SUPABASE_PUBLISHABLE_KEY. Why: the app server has no SUPABASE_ANON_KEY, and without it every /api service fails with 500.
+- Server code reads secrets via process.env first (Deno global only as fallback). Why: the published worker has no Deno global, so PayOS showed as not set up there.
