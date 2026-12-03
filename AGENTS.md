@@ -28,3 +28,5 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+- Product avg_rating is computed by the shop_reviews trigger refresh_product_rating; never write it from the client. Why: shop_products is admin-write only.
+- Reviews require an order owned by the reviewer for that product (RLS); link visits are recorded only by verify_link_completion. Why: block forged ratings and coin farming.

@@ -74,16 +74,7 @@ export default function ShopOrders() {
       } as any);
       if (error) throw error;
 
-      // Update avg_rating
-      const { data: avgData } = await supabase
-        .from('shop_reviews')
-        .select('rating')
-        .eq('product_id', reviewOrder.product_id);
-      if (avgData && avgData.length > 0) {
-        const avg = avgData.reduce((s: number, r: any) => s + r.rating, 0) / avgData.length;
-        await supabase.from('shop_products').update({ avg_rating: Math.round(avg * 10) / 10 } as any).eq('id', reviewOrder.product_id);
-      }
-
+      // avg_rating is recalculated by a database trigger
       toast.success('Đánh giá thành công!');
       setReviewOrder(null);
       setComment('');
