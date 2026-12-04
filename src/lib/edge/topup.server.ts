@@ -39,7 +39,7 @@ export const handle = (async (request: Request): Promise<Response> => {
     const rate = Number(setting?.value) || 100;
     const config = payOSConfig();
     if (parsed.data.action === 'info') return json({ ready: config.ready, rate, provider: 'payos' });
-    if (!config.ready) return json({ error: 'Nạp PayOS chưa được cài đặt đầy đủ, vui lòng quay lại sau.' }, 400);
+    if (!config.ready) return json({ error: 'Nạp coin đang tạm đóng, bạn quay lại sau nhé.' }, 400);
     if (parsed.data.action === 'confirm_webhook') {
       const { data: isAdmin } = await client.rpc('has_role', { _user_id: user.id, _role: 'admin' });
       if (isAdmin !== true) return json({ error: 'Chỉ quản trị viên mới được cài đặt Webhook.' }, 403);
@@ -87,7 +87,6 @@ export const handle = (async (request: Request): Promise<Response> => {
     return json({ topup: updated, checkoutUrl });
   } catch (error) {
     console.error('PayOS top-up failed', error);
-    const message = error instanceof Error ? error.message : 'Không tạo được thanh toán PayOS.';
-    return json({ error: message.slice(0, 500) }, 500);
+    return json({ error: 'Chưa tạo được mã nạp, bạn thử lại sau ít phút nhé.' }, 500);
   }
 });

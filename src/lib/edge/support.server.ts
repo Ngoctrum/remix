@@ -17,6 +17,7 @@ const Body = z.discriminatedUnion('action', [
   z.object({ action: z.literal('staff_status'), ticket_id: z.string().uuid(), status: Status }),
   z.object({ action: z.literal('lock'), kind: z.enum(['ugphone', 'xcloud']), ref: z.string().trim().min(3).max(100), reason: z.string().max(300).default('Đang kiểm tra'), ticket_id: z.string().uuid().optional() }),
   z.object({ action: z.literal('unlock'), kind: z.enum(['ugphone', 'xcloud']), id: z.string().uuid() }),
+  z.object({ action: z.literal('topup_admin'), topup_id: z.string().uuid(), op: z.enum(['credit', 'cancel', 'edit', 'revoke']), amount_vnd: z.number().int().min(5000).max(50_000_000).optional(), coins: z.number().int().min(1).max(5_000_000).optional(), note: z.string().max(500).default('') }),
   z.object({ action: z.literal('resolve_review'), review_id: z.string().uuid(), decision: z.enum(['credit', 'reject', 'recheck']), note: z.string().max(500).default('') }),
 ]);
 const ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -28,21 +29,22 @@ async function notify(service: SupabaseClient, userId: string, title: string, me
 
 // Ask PayOS for the real state of a top-up; credit when paid, otherwise report.
 async function recheckTopup(service: SupabaseClient, topup: any) {
+  if (topup.status === 'cancelled' || topup.status === 'refunded') return { ok: false, state: 'cancelled', message: 'Đơn này đã đóng, cần hỏi thêm thì gửi vé hỗ trợ.' };
   if (topup.status === 'paid') return { ok: true, state: 'paid', message: 'Giao dịch đã được cộng coin trước đó.' };
-  if (!topup.payos_order_code) return { ok: false, state: 'unknown', message: 'Giao dịch cũ không có mã PayOS, cần admin kiểm tra.' };
+  if (!topup.payos_order_code) return { ok: false, state: 'unknown', message: 'Đơn này cần admin kiểm tra giúp bạn.' };
   await service.from('topups').update({ last_checked_at: new Date().toISOString(), check_count: (topup.check_count ?? 0) + 1 }).eq('id', topup.id);
   let payment;
   try { payment = await getPayOSPayment(Number(topup.payos_order_code)); }
-  catch { return { ok: false, state: 'api_error', message: 'Không kết nối được PayOS, đã chuyển admin kiểm tra.' }; }
+  catch { return { ok: false, state: 'api_error', message: 'Chưa kiểm tra được lúc này, admin sẽ xem giúp bạn.' }; }
   if (payment.status === 'PAID') {
     const ref = payment.transactions?.[0]?.reference ?? 'recheck';
     const { data } = await service.rpc('payos_credit', { _order_code: Number(topup.payos_order_code), _reference: ref, _amount: Number(payment.amountPaid || payment.amount), _payload: payment as any });
-    if (data === 'credited' || data === 'duplicate' || data === 'already_paid') return { ok: true, state: 'paid', message: 'PayOS xác nhận đã thanh toán, coin đã được cộng.' };
+    if (data === 'credited' || data === 'duplicate' || data === 'already_paid') return { ok: true, state: 'paid', message: 'Tiền đã về, coin đã vào ví của bạn.' };
     return { ok: false, state: String(data), message: data === 'underpaid' ? 'Số tiền nhận được thiếu, cần admin kiểm tra.' : 'Cần admin kiểm tra.' };
   }
-  if (payment.status === 'CANCELLED') return { ok: false, state: 'cancelled', message: 'Giao dịch đã bị hủy, chưa nhận tiền.' };
-  if (payment.status === 'EXPIRED' || new Date(topup.expires_at) < new Date()) return { ok: false, state: 'expired', message: 'Giao dịch đã hết hạn và PayOS chưa nhận tiền.' };
-  return { ok: false, state: 'pending', message: 'PayOS chưa nhận được tiền.' };
+  if (payment.status === 'CANCELLED') return { ok: false, state: 'cancelled', message: 'Đơn này đã bị hủy, chưa có tiền về.' };
+  if (payment.status === 'EXPIRED' || new Date(topup.expires_at) < new Date()) return { ok: false, state: 'expired', message: 'Đơn đã hết hạn và chưa thấy tiền về.' };
+  return { ok: false, state: 'pending', message: 'Chưa thấy tiền về.' };
 }
 
 async function autoCheck(service: SupabaseClient, userId: string, category: string, ref?: string) {
@@ -134,7 +136,7 @@ export const handle = (async (request: Request): Promise<Response> => {
       if (!c.ok && c.state !== 'cancelled') {
         const { data: open } = await service.from('payment_reviews').select('id').eq('topup_id', t.id).eq('status', 'open').maybeSingle();
         if (!open) await service.from('payment_reviews').insert({ topup_id: t.id, user_id: user.id, reason: c.message, details: { state: c.state, note: b.note ?? '' } });
-        return json({ ...c, review: true, message: c.message + ' Đã chuyển admin kiểm tra.' });
+        return json({ ...c, review: true, message: c.message + ' Admin sẽ kiểm tra và báo lại bạn.' });
       }
       return json(c);
     }
@@ -192,6 +194,21 @@ export const handle = (async (request: Request): Promise<Response> => {
       await service.from(table).update({ locked_at: null, lock_reason: null, lock_ticket_id: null }).eq('id', b.id);
       await log('unlock', `${b.kind}:${b.id}`);
       return json({ success: true });
+    }
+
+    if (b.action === 'topup_admin') {
+      const { data: t } = await service.from('topups').select('id,code,user_id,coins').eq('id', b.topup_id).maybeSingle();
+      if (!t) return json({ error: 'Không tìm thấy đơn nạp' }, 404);
+      const { data: res, error } = await service.rpc('admin_topup_adjust', { _topup_id: t.id, _op: b.op, _amount: b.amount_vnd ?? null, _coins: b.coins ?? null } as any);
+      if (error) { console.error('topup_admin', error); return json({ error: 'Không lưu được, thử lại sau.' }, 500); }
+      const msg: Record<string, string> = { credited: 'Đã cộng coin cho khách.', cancelled: 'Đã hủy đơn.', edited: 'Đã sửa đơn.', revoked: 'Đã thu hồi coin.',
+        not_pending: 'Đơn này đã thanh toán, không làm được việc này.', not_paid: 'Đơn này chưa được cộng coin.', insufficient: 'Khách không còn đủ coin để thu hồi.', invalid: 'Số tiền hoặc số coin không hợp lệ.', not_found: 'Không tìm thấy đơn nạp' };
+      const okRes = ['credited', 'cancelled', 'edited', 'revoked'].includes(String(res));
+      if (!okRes) return json({ error: msg[String(res)] ?? 'Không làm được.' }, 400);
+      if (b.op === 'credit') await notify(service, t.user_id, `Đơn ${t.code} đã được cộng coin`, `+${t.coins} coin đã vào ví của bạn.`, '/topup');
+      if (b.op === 'revoke') await notify(service, t.user_id, `Đơn ${t.code} bị thu hồi coin`, b.note || 'Liên hệ hỗ trợ nếu bạn cần hỏi thêm.', '/topup');
+      await log('topup_' + b.op, t.code, { amount_vnd: b.amount_vnd, coins: b.coins, note: b.note });
+      return json({ success: true, message: msg[String(res)] });
     }
 
     if (b.action === 'resolve_review') {

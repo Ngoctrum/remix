@@ -14,6 +14,8 @@ const time = (s?: string | null) => (s ? new Date(s).toLocaleString('vi-VN') : '
 
 export function topupState(t: ReceiptTopup) {
   if (t.status === 'paid') return { label: 'Đã thanh toán', tone: 'text-green-400' };
+  if (t.status === 'cancelled') return { label: 'Đã hủy', tone: 'text-muted-foreground' };
+  if (t.status === 'refunded') return { label: 'Đã thu hồi', tone: 'text-red-400' };
   if (t.expires_at && new Date(t.expires_at) < new Date()) return { label: 'Đã hết hạn', tone: 'text-red-400' };
   return { label: 'Chờ thanh toán', tone: 'text-yellow-400' };
 }
@@ -22,7 +24,7 @@ export default function TopupReceipt({ topup, onChecked }: { topup: ReceiptTopup
   const [busy, setBusy] = useState(false);
   const state = topupState(topup);
   const rows: [string, string][] = [
-    ['Mã giao dịch', topup.code], ['Mã PayOS', String(topup.payos_order_code ?? '—')], ['Số tiền', vnd(topup.amount_vnd)],
+    ['Mã giao dịch', topup.code], ['Mã đơn ngân hàng', String(topup.payos_order_code ?? '—')], ['Số tiền', vnd(topup.amount_vnd)],
     ['Coin nhận', `${topup.coins} coin`], ['Trạng thái', state.label], ['Tạo lúc', time(topup.created_at)],
     ['Hết hạn lúc', time(topup.expires_at)], ['Thanh toán lúc', time(topup.paid_at)],
   ];
@@ -48,14 +50,14 @@ export default function TopupReceipt({ topup, onChecked }: { topup: ReceiptTopup
       </dl>
       <div className="flex flex-wrap gap-2">
         <Button variant="outline" size="sm" onClick={download}><Download className="w-4 h-4 mr-1" />Tải biên nhận</Button>
-        {topup.status !== 'paid' && (
+        {topup.status === 'pending' && (
           <Button variant="outline" size="sm" disabled={busy} onClick={report}>
-            {busy ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : <AlertTriangle className="w-4 h-4 mr-1" />}Báo lỗi giao dịch
+            {busy ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : <AlertTriangle className="w-4 h-4 mr-1" />}Tôi đã chuyển tiền
           </Button>
         )}
         <Button asChild variant="ghost" size="sm"><Link to={`/support?new=topup&ref=${topup.code}`}><LifeBuoy className="w-4 h-4 mr-1" />Gửi vé hỗ trợ</Link></Button>
       </div>
-      {topup.status !== 'paid' && <p className="text-xs text-muted-foreground">Đã chuyển tiền mà chưa có coin? Bấm “Báo lỗi giao dịch”: hệ thống hỏi lại PayOS, tự cộng coin nếu tiền đã về, hoặc chuyển admin kiểm tra.</p>}
+      {topup.status === 'pending' && <p className="text-xs text-muted-foreground">Chuyển rồi mà chưa thấy coin? Bấm “Tôi đã chuyển tiền” để kiểm tra lại. Nếu chưa thấy tiền về, admin sẽ xem giúp bạn.</p>}
     </div>
   );
 }

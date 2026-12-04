@@ -105,16 +105,24 @@ export default function AdminSupport() {
                 <tr key={r.id} className="border-t border-border/40">
                   <td className="font-mono py-2">{r.topups?.code}</td><td>{vnd(r.topups?.amount_vnd ?? 0)}</td><td>{r.reason}{r.resolution ? ` → ${r.resolution}` : ''}</td><td>{r.status === 'open' ? 'Đang mở' : r.status === 'resolved' ? 'Đã xử lý' : 'Từ chối'}</td>
                   <td className="whitespace-nowrap">{r.status === 'open' && <>
-                    <Button size="sm" variant="outline" onClick={() => act.mutate({ action: 'resolve_review', review_id: r.id, decision: 'recheck' })}>Hỏi lại PayOS</Button>{' '}
+                    <Button size="sm" variant="outline" onClick={() => act.mutate({ action: 'resolve_review', review_id: r.id, decision: 'recheck' })}>Kiểm tra lại</Button>{' '}
                     <Button size="sm" onClick={() => { if (confirm(`Cộng tay ${r.topups?.coins} coin cho ${r.topups?.code}?`)) act.mutate({ action: 'resolve_review', review_id: r.id, decision: 'credit', note: 'Đã đối soát sao kê' }); }}>Cộng coin</Button>{' '}
                     <Button size="sm" variant="ghost" onClick={() => { const note = prompt('Lý do từ chối?'); if (note) act.mutate({ action: 'resolve_review', review_id: r.id, decision: 'reject', note }); }}>Từ chối</Button>
                   </>}</td>
                 </tr>))}</tbody></table>
           )}
           {tab === 'receipts' && (
-            <table className="w-full text-sm"><thead><tr className="text-left text-muted-foreground"><th>Mã</th><th>Khách</th><th>Số tiền</th><th>Coin</th><th>Trạng thái</th><th>Tạo</th><th>Thanh toán</th></tr></thead>
+            <table className="w-full text-sm"><thead><tr className="text-left text-muted-foreground"><th>Mã</th><th>Khách</th><th>Số tiền</th><th>Coin</th><th>Trạng thái</th><th>Tạo</th><th>Thanh toán</th><th></th></tr></thead>
               <tbody>{data.data!.topups.filter((x) => match(x.code, x.payos_order_code, who.get(x.user_id))).map((x) => (
-                <tr key={x.id} className="border-t border-border/40"><td className="font-mono py-2">{x.code}</td><td>{who.get(x.user_id) ?? '—'}</td><td>{vnd(x.amount_vnd)}</td><td>{x.coins}</td><td className={topupState(x).tone}>{topupState(x).label}</td><td>{t(x.created_at)}</td><td>{t(x.paid_at)}</td></tr>))}</tbody></table>
+                <tr key={x.id} className="border-t border-border/40"><td className="font-mono py-2">{x.code}</td><td>{who.get(x.user_id) ?? '—'}</td><td>{vnd(x.amount_vnd)}</td><td>{x.coins}</td><td className={topupState(x).tone}>{topupState(x).label}</td><td>{t(x.created_at)}</td><td>{t(x.paid_at)}</td>
+                  <td className="whitespace-nowrap space-x-1">
+                    {x.status !== 'paid' && x.status !== 'refunded' && <>
+                      <Button size="sm" onClick={() => { if (confirm(`Cộng ${x.coins} coin cho đơn ${x.code}?`)) act.mutate({ action: 'topup_admin', topup_id: x.id, op: 'credit' }); }}>Cộng coin</Button>
+                      <Button size="sm" variant="outline" onClick={() => { const a = Number(prompt('Số tiền (đ)?', String(x.amount_vnd))); if (!a) return; const c = Number(prompt('Số coin?', String(x.coins))); if (c) act.mutate({ action: 'topup_admin', topup_id: x.id, op: 'edit', amount_vnd: a, coins: c }); }}>Sửa</Button>
+                    </>}
+                    {x.status === 'pending' && <Button size="sm" variant="ghost" onClick={() => { if (confirm(`Hủy đơn ${x.code}?`)) act.mutate({ action: 'topup_admin', topup_id: x.id, op: 'cancel' }); }}>Hủy</Button>}
+                    {x.status === 'paid' && <Button size="sm" variant="destructive" onClick={() => { const note = prompt(`Thu hồi ${x.coins} coin của đơn ${x.code}. Lý do?`); if (note) act.mutate({ action: 'topup_admin', topup_id: x.id, op: 'revoke', note }); }}>Thu hồi coin</Button>}
+                  </td></tr>))}</tbody></table>
           )}
           {tab === 'locks' && (
             <div className="space-y-4">

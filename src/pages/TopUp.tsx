@@ -72,7 +72,7 @@ export default function TopUp() {
       notified.current = fresh.id;
       setActive(fresh);
       window.__lovableEvents?.track?.('project.payos_payment_succeeded', { amount_vnd: fresh.amount_vnd, coins: fresh.coins });
-      toast.success(`PayOS đã xác nhận: +${fresh.coins} coin!`);
+      toast.success(`Nạp thành công: +${fresh.coins} coin`);
       refreshProfile();
     }
   }, [history.data, active, refreshProfile]);
@@ -103,15 +103,15 @@ export default function TopUp() {
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-gradient-to-r from-purple-500 to-sakura flex items-center justify-center"><Wallet className="w-5 h-5 text-white" /></div>
           <div>
-            <h1 className="font-heading text-2xl text-gradient-sakura">NẠP COIN QUA PAYOS</h1>
-            <p className="text-xs text-muted-foreground font-anime">Chuyển khoản bằng mã QR, PayOS báo tiền về và coin tự cộng · {vnd(rate * 10)} = 10 coin</p>
+            <h1 className="font-heading text-2xl text-gradient-sakura">NẠP COIN</h1>
+            <p className="text-xs text-muted-foreground font-anime">Quét mã QR ngân hàng, coin vào ví ngay · {vnd(rate * 10)} = 10 coin</p>
           </div>
         </div>
 
         <div className="glass-card rounded-2xl p-5 space-y-4">
           <div className="flex items-center gap-2 text-sm"><Coins className="w-4 h-4 text-yellow-400" /> Số dư: <b>{profile?.coins ?? 0} coin</b></div>
           {info.isLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : !info.data?.ready ? (
-            <p className="text-sm text-muted-foreground">Nạp PayOS đang được cài đặt, vui lòng quay lại sau.</p>
+            <p className="text-sm text-muted-foreground">Nạp coin đang tạm đóng, bạn quay lại sau nhé.</p>
           ) : (
             <>
               <div className="grid grid-cols-3 gap-2">
@@ -125,9 +125,9 @@ export default function TopUp() {
               <p className="text-sm">Nhận được: <b className="text-yellow-400">{Math.floor(amount / rate)} coin</b></p>
               <Button className="w-full" disabled={creating || amount < 5000} onClick={create}>
                 {creating ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <ExternalLink className="w-4 h-4 mr-2" />}
-                {creating ? 'Đang mở PayOS...' : 'Thanh toán bằng PayOS'}
+                {creating ? 'Đang tạo mã QR...' : 'Nạp ngay'}
               </Button>
-              <p className="text-xs text-muted-foreground">Bạn sẽ được chuyển sang trang PayOS để quét mã QR. Không cần nhập nội dung chuyển khoản thủ công.</p>
+              <p className="text-xs text-muted-foreground">Bạn sẽ thấy mã QR để quét bằng app ngân hàng. Không cần gõ nội dung chuyển khoản.</p>
             </>
           )}
         </div>
@@ -141,14 +141,14 @@ export default function TopUp() {
               </div>
             ) : (
               <>
-                <p className="font-heading text-lg">Đang chờ PayOS xác nhận</p>
+                <p className="font-heading text-lg">Đang chờ tiền về</p>
                 <p className="text-sm">{vnd(active.amount_vnd)} → {active.coins} coin</p>
                 {active.checkout_url && (
                   <Button variant="outline" onClick={() => window.location.assign(active.checkout_url!)}>
                     <ExternalLink className="w-4 h-4 mr-2" />Mở lại trang thanh toán
                   </Button>
                 )}
-                <p className="flex items-center justify-center gap-2 text-xs text-muted-foreground"><Loader2 className="w-3 h-3 animate-spin" /> Coin sẽ tự cộng sau khi tiền về.</p>
+                <p className="flex items-center justify-center gap-2 text-xs text-muted-foreground"><Loader2 className="w-3 h-3 animate-spin" /> Tiền về là coin tự vào ví.</p>
               </>
             )}
           </div>
