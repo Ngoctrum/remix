@@ -1531,6 +1531,15 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_topup_adjust: {
+        Args: {
+          _amount: number
+          _coins: number
+          _op: string
+          _topup_id: string
+        }
+        Returns: string
+      }
       approve_reward_redemption: {
         Args: { _reward_id: string }
         Returns: boolean

@@ -71,6 +71,13 @@
       "when": 1796272286105,
       "tag": "0009_topup_min_5000",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796345306106,
+      "tag": "0010_admin_topup_adjust",
+      "breakpoints": true
     }
   ]
 }
