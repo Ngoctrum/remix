@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import UserLayout from '@/components/UserLayout';
-import { Coins, ListTodo, Gift, TrendingUp, Sparkles, CalendarCheck, Trophy } from 'lucide-react';
+import { Wallet, Coins, ListTodo, Gift, TrendingUp, Sparkles, CalendarCheck, Trophy } from 'lucide-react';
 import { Link } from '@/lib/router-compat';
 import { Button } from '@/components/ui/button';
 import mascot from '@/assets/mascot.png';
@@ -45,13 +45,13 @@ export default function Dashboard() {
           <img src={mascot} alt="" className="w-32 h-32" />
         </div>
         <div className="relative flex items-start gap-4">
-          <img src={mascot} alt="Coin-chan" className="w-16 h-16 sm:w-20 sm:h-20 animate-float flex-shrink-0" />
-          <div>
+          <img src={mascot} alt="Coin-chan" className="w-16 h-16 sm:w-20 sm:h-20 animate-float shrink-0" />
+          <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2 mb-1">
               <Sparkles className="w-4 h-4 text-sakura" />
               <span className="text-xs text-sakura font-anime">おかえりなさい~ Chào mừng trở lại!</span>
             </div>
-            <h1 className="font-heading text-2xl sm:text-3xl text-gradient-sakura tracking-wider">
+            <h1 className="font-heading text-xl sm:text-3xl text-gradient-sakura tracking-wider break-words">
               XIN CHÀO, {profile?.username?.toUpperCase()}!
             </h1>
             <p className="text-muted-foreground mt-1 text-xs sm:text-sm font-anime">
@@ -70,6 +70,11 @@ export default function Dashboard() {
 
       {/* Quick actions */}
       <div className="flex gap-2 mb-6 overflow-x-auto pb-1">
+        <Link to="/topup">
+          <Button size="sm" className="bg-linear-to-r from-yellow-400 to-amber-500 text-white font-anime rounded-xl whitespace-nowrap hover:opacity-90 border-0">
+            <Wallet className="w-4 h-4 mr-1" /> Nạp coin
+          </Button>
+        </Link>
         <Link to="/checkin">
           <Button size="sm" className="bg-gradient-sakura text-primary-foreground font-anime rounded-xl whitespace-nowrap hover:opacity-90">
             <CalendarCheck className="w-4 h-4 mr-1" /> Điểm danh
@@ -90,17 +95,17 @@ export default function Dashboard() {
       {/* Stats */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         {stats.map(({ label, value, icon: Icon, gradient, glow }) => (
-          <div key={label} className={`rounded-2xl p-4 sm:p-5 transition-all duration-300 hover:scale-105 relative overflow-hidden glass ${
+          <div key={label} className={`rounded-2xl p-4 sm:p-5 transition-all duration-300 sm:hover:scale-105 relative min-w-0 overflow-hidden glass ${
             glow ? 'glow-border-sakura' : ''
           }`}>
-            <div className={`absolute top-0 left-0 right-0 h-1 bg-gradient-to-r ${gradient}`} />
-            <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center bg-gradient-to-br ${gradient} mb-3 ${
+            <div className={`absolute top-0 left-0 right-0 h-1 bg-linear-to-r ${gradient}`} />
+            <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center bg-linear-to-br ${gradient} mb-3 ${
               glow ? 'animate-pulse-sakura' : ''
             }`}>
               <Icon className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
             </div>
             <p className="text-[10px] sm:text-xs text-muted-foreground uppercase tracking-wider font-anime">{label}</p>
-            <p className={`text-2xl sm:text-3xl font-heading mt-0.5 ${glow ? 'text-gradient-gold' : 'text-foreground'}`}>{value}</p>
+            <p className={`text-xl sm:text-3xl font-heading mt-0.5 truncate ${glow ? 'text-gradient-gold' : 'text-foreground'}`}>{value}</p>
           </div>
         ))}
       </div>

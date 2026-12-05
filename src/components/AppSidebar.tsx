@@ -101,7 +101,7 @@ export default function AppSidebar({ mobile, onNavigate }: Props) {
           <div className="relative">
             <img src={mascot} alt="mascot" className="w-14 h-14 animate-float" />
             {isAdmin && (
-              <div className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-gradient-to-r from-purple-500 to-sakura flex items-center justify-center">
+              <div className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-linear-to-r from-purple-500 to-sakura flex items-center justify-center">
                 <Shield className="w-3 h-3 text-white" />
               </div>
             )}
@@ -150,7 +150,7 @@ export default function AppSidebar({ mobile, onNavigate }: Props) {
               onClick={onNavigate}
               className={`flex-1 text-center py-2 rounded-xl text-xs font-anime transition-all ${
                 isOnAdminPage
-                  ? 'bg-gradient-to-r from-purple-500 to-sakura text-white'
+                  ? 'bg-linear-to-r from-purple-500 to-sakura text-white'
                   : 'bg-muted/50 text-muted-foreground hover:text-foreground'
               }`}
             >
@@ -177,11 +177,11 @@ export default function AppSidebar({ mobile, onNavigate }: Props) {
   return (
     <aside className="fixed left-0 top-0 h-full w-64 glass border-r border-border/50 flex flex-col z-50">
       {/* Brand header */}
-      <div className={`p-5 border-b border-border/50 flex items-center gap-3 ${isAdmin && isOnAdminPage ? 'bg-gradient-to-r from-purple-500/10 to-sakura/10' : ''}`}>
+      <div className={`p-5 border-b border-border/50 flex items-center gap-3 ${isAdmin && isOnAdminPage ? 'bg-linear-to-r from-purple-500/10 to-sakura/10' : ''}`}>
         <div className="relative">
           <img src={mascot} alt="mascot" className="w-10 h-10 animate-float" />
           {isAdmin && isOnAdminPage && (
-            <div className="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-gradient-to-r from-purple-500 to-sakura flex items-center justify-center">
+            <div className="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-linear-to-r from-purple-500 to-sakura flex items-center justify-center">
               <Shield className="w-2.5 h-2.5 text-white" />
             </div>
           )}
@@ -211,7 +211,7 @@ export default function AppSidebar({ mobile, onNavigate }: Props) {
             to="/admin"
             className={`flex-1 text-center py-1.5 rounded-lg text-[10px] font-anime transition-all ${
               isOnAdminPage
-                ? 'bg-gradient-to-r from-purple-500 to-sakura text-white shadow-xs'
+                ? 'bg-linear-to-r from-purple-500 to-sakura text-white shadow-xs'
                 : 'text-muted-foreground hover:text-foreground'
             }`}
           >
@@ -243,7 +243,7 @@ export default function AppSidebar({ mobile, onNavigate }: Props) {
       <div className="p-3 border-t border-border/50">
         <div className="flex items-center gap-2 mb-2 px-2">
           <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold text-primary-foreground ${
-            isAdmin ? 'bg-gradient-to-r from-purple-500 to-sakura' : 'bg-gradient-sakura'
+            isAdmin ? 'bg-linear-to-r from-purple-500 to-sakura' : 'bg-gradient-sakura'
           }`}>
             {profile?.username?.charAt(0).toUpperCase() ?? '?'}
           </div>

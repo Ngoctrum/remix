@@ -141,7 +141,7 @@ export default function Tasks() {
   return (
     <UserLayout>
       <div className="mb-6">
-        <h1 className="font-heading text-3xl sm:text-4xl text-gradient-aurora tracking-wider">NHIỆM VỤ</h1>
+        <h1 className="font-heading text-2xl sm:text-4xl text-gradient-aurora tracking-wider">NHIỆM VỤ</h1>
         <p className="text-muted-foreground mt-1 text-sm font-anime">🌸 Hoàn thành nhiệm vụ để nhận coin~</p>
       </div>
 
@@ -157,20 +157,20 @@ export default function Tasks() {
 
             return (
               <div key={`link-${task.id}`} className={`glass rounded-2xl p-4 sm:p-5 transition-all relative overflow-hidden ${done ? 'opacity-50' : 'hover:glow-border-sakura'}`}>
-                <div className={`absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b ${gradient}`} />
+                <div className={`absolute left-0 top-0 bottom-0 w-1 bg-linear-to-b ${gradient}`} />
                 <div className="flex flex-col gap-3">
                   <div className="flex items-start gap-3">
-                    <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-2xl flex-shrink-0 flex items-center justify-center bg-gradient-to-br ${done ? 'from-muted to-muted' : gradient}`}>
+                    <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-2xl shrink-0 flex items-center justify-center bg-linear-to-br ${done ? 'from-muted to-muted' : gradient}`}>
                       <LinkIcon className={`w-5 h-5 ${done ? 'text-muted-foreground' : 'text-white'}`} />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <div className="flex items-center justify-between">
-                        <h3 className="font-heading text-lg sm:text-xl tracking-wider">{task.name}</h3>
-                        {done && <CheckCircle className="w-5 h-5 text-green-400 flex-shrink-0" />}
+                      <div className="flex items-center justify-between gap-2">
+                        <h3 className="font-heading text-lg sm:text-xl tracking-wider min-w-0 truncate">{task.name}</h3>
+                        {done && <CheckCircle className="w-5 h-5 text-green-400 shrink-0" />}
                       </div>
                       {task.description && <p className="text-xs sm:text-sm text-muted-foreground font-anime line-clamp-2">{task.description}</p>}
-                      <div className="flex items-center gap-2 mt-1">
-                        <span className={`text-[10px] inline-block px-2 py-0.5 rounded-full font-anime bg-gradient-to-r ${gradient} text-white`}>
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1">
+                        <span className={`text-[10px] inline-block px-2 py-0.5 rounded-full font-anime bg-linear-to-r ${gradient} text-white`}>
                           Vượt Link
                         </span>
                         <span className="text-[10px] text-muted-foreground font-anime">{progress}/{task.required_visits} lượt</span>
@@ -180,7 +180,7 @@ export default function Tasks() {
                   </div>
 
                   {/* Progress bar */}
-                  <div className="w-full bg-muted rounded-full h-1.5 ml-13">
+                  <div className="w-full bg-muted rounded-full h-1.5">
                     <div className="h-1.5 rounded-full bg-gradient-sakura transition-all" style={{ width: `${Math.min((progress / (task.required_visits || 1)) * 100, 100)}%` }} />
                   </div>
 
@@ -214,16 +214,16 @@ export default function Tasks() {
           const done = completedIds.has(task.id);
           return (
             <div key={task.id} className={`glass rounded-2xl p-4 sm:p-5 transition-all relative overflow-hidden ${done ? 'opacity-50' : 'hover:glow-border-sakura'}`}>
-              <div className={`absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b ${gradient}`} />
+              <div className={`absolute left-0 top-0 bottom-0 w-1 bg-linear-to-b ${gradient}`} />
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="flex items-start sm:items-center gap-3">
-                  <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-2xl flex-shrink-0 flex items-center justify-center bg-gradient-to-br ${done ? 'from-muted to-muted' : gradient}`}>
+                  <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-2xl shrink-0 flex items-center justify-center bg-linear-to-br ${done ? 'from-muted to-muted' : gradient}`}>
                     <Icon className={`w-5 h-5 ${done ? 'text-muted-foreground' : 'text-white'}`} />
                   </div>
                   <div className="min-w-0">
                     <h3 className="font-heading text-lg sm:text-xl tracking-wider">{task.name}</h3>
                     <p className="text-xs sm:text-sm text-muted-foreground font-anime line-clamp-2">{task.description}</p>
-                    <span className={`text-[10px] mt-1 inline-block px-2 py-0.5 rounded-full font-anime bg-gradient-to-r ${gradient} text-white`}>
+                    <span className={`text-[10px] mt-1 inline-block px-2 py-0.5 rounded-full font-anime bg-linear-to-r ${gradient} text-white`}>
                       {typeLabels[task.type]}
                     </span>
                   </div>

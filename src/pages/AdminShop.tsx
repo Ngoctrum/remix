@@ -25,7 +25,7 @@ export default function AdminShop() {
     <AdminLayout>
       <div className="space-y-6">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-r from-purple-500 to-sakura flex items-center justify-center">
+          <div className="w-10 h-10 rounded-xl bg-linear-to-r from-purple-500 to-sakura flex items-center justify-center">
             <ShoppingBag className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -677,7 +677,7 @@ function StatsTab() {
     <div className="grid grid-cols-2 gap-3">
       {cards.map(c => (
         <div key={c.label} className="p-4 rounded-2xl glass border border-border/50 space-y-2">
-          <div className={`w-8 h-8 rounded-xl bg-gradient-to-r ${c.color} flex items-center justify-center`}>
+          <div className={`w-8 h-8 rounded-xl bg-linear-to-r ${c.color} flex items-center justify-center`}>
             <c.icon className="w-4 h-4 text-white" />
           </div>
           <p className="font-heading text-2xl">{c.value.toLocaleString()}</p>

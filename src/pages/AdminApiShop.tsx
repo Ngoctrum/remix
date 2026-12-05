@@ -33,7 +33,7 @@ export default function AdminApiShop() {
     <AdminLayout>
       <div className="space-y-6">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-r from-purple-500 to-sakura flex items-center justify-center"><KeyRound className="w-5 h-5 text-white" /></div>
+          <div className="w-10 h-10 rounded-xl bg-linear-to-r from-purple-500 to-sakura flex items-center justify-center"><KeyRound className="w-5 h-5 text-white" /></div>
           <div>
             <h1 className="font-heading text-2xl text-gradient-sakura">API SHOP</h1>
             <p className="text-xs text-muted-foreground font-anime">Tài khoản nhà cung cấp, gói thuê XCloud Phone, đơn thuê</p>

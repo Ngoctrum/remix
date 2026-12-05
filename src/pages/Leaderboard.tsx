@@ -55,10 +55,10 @@ export default function Leaderboard() {
           const isMe = entry.user_id === user?.id;
           return (
             <div key={entry.user_id} className={`rounded-2xl p-3 sm:p-4 flex items-center gap-3 sm:gap-4 transition-all relative overflow-hidden ${
-              i < 3 ? `glass bg-gradient-to-r ${rankGradients[i]}` : 'glass'
+              i < 3 ? `glass bg-linear-to-r ${rankGradients[i]}` : 'glass'
             } ${isMe ? 'ring-2 ring-sakura/50' : ''}`}>
               {/* Rank number */}
-              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center bg-muted/50 flex-shrink-0">
+              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center bg-muted/50 shrink-0">
                 {i < 3 ? rankIcons[i] : <span className="font-heading text-lg text-muted-foreground">{i + 1}</span>}
               </div>
 
@@ -74,7 +74,7 @@ export default function Leaderboard() {
               </div>
 
               {/* Score */}
-              <div className="text-right flex-shrink-0">
+              <div className="text-right shrink-0">
                 <p className="font-heading text-xl sm:text-2xl text-gradient-gold">{entry.total_earned}</p>
                 <p className="text-[10px] text-muted-foreground font-anime">tổng coin</p>
               </div>

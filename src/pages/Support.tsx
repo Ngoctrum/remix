@@ -61,7 +61,7 @@ export default function Support() {
       <div className="max-w-3xl mx-auto space-y-5">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-r from-purple-500 to-sakura flex items-center justify-center"><LifeBuoy className="w-5 h-5 text-white" /></div>
+            <div className="w-10 h-10 rounded-xl bg-linear-to-r from-purple-500 to-sakura flex items-center justify-center"><LifeBuoy className="w-5 h-5 text-white" /></div>
             <div><h1 className="font-heading text-2xl text-gradient-sakura">HỖ TRỢ</h1><p className="text-xs text-muted-foreground">Hệ thống tự kiểm tra trước, chưa xong mới chuyển nhân viên.</p></div>
           </div>
           {!creating && <Button size="sm" onClick={() => setParams({ new: 'other' })}><Plus className="w-4 h-4 mr-1" />Tạo vé</Button>}

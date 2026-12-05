@@ -66,10 +66,10 @@ export default function ShareLinks() {
             {links.map(link => (
               <div key={link.id} className="glass rounded-2xl p-3 flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 min-w-0 flex-1">
-                  <LinkIcon className="w-4 h-4 text-sakura flex-shrink-0" />
+                  <LinkIcon className="w-4 h-4 text-sakura shrink-0" />
                   <code className="text-xs text-accent truncate font-anime">/nhancoin?code={link.code}</code>
                 </div>
-                <Button size="sm" variant="ghost" onClick={() => copyLink(link.code)} className="flex-shrink-0 rounded-xl">
+                <Button size="sm" variant="ghost" onClick={() => copyLink(link.code)} className="shrink-0 rounded-xl">
                   <Copy className="w-4 h-4" />
                 </Button>
               </div>

@@ -22,7 +22,7 @@ export default function CookieConsent() {
     <div className="fixed bottom-0 left-0 right-0 z-[100] p-4 lg:p-6">
       <div className="max-w-xl mx-auto glass rounded-2xl p-4 border border-border/50 shadow-2xl">
         <div className="flex items-start gap-3">
-          <Cookie className="w-6 h-6 text-accent flex-shrink-0 mt-0.5" />
+          <Cookie className="w-6 h-6 text-accent shrink-0 mt-0.5" />
           <div className="flex-1 min-w-0">
             <p className="text-sm font-anime text-foreground">
               🍪 MoRa sử dụng cookie để duy trì phiên đăng nhập. Xem thêm tại{' '}

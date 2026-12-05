@@ -101,7 +101,7 @@ export default function UserLayout({ children }: { children: ReactNode }) {
           <div className="mx-3 mt-3">
             <Link
               to="/admin"
-              className="flex items-center gap-2 w-full px-3 py-2 rounded-xl text-xs font-anime bg-gradient-to-r from-purple-500/20 to-sakura/20 text-purple-300 hover:from-purple-500/30 hover:to-sakura/30 transition-all border border-purple-500/20"
+              className="flex items-center gap-2 w-full px-3 py-2 rounded-xl text-xs font-anime bg-linear-to-r from-purple-500/20 to-sakura/20 text-purple-300 hover:from-purple-500/30 hover:to-sakura/30 transition-all border border-purple-500/20"
             >
               <Shield className="w-4 h-4" /> ⚡ Admin Panel
             </Link>
@@ -184,7 +184,7 @@ export default function UserLayout({ children }: { children: ReactNode }) {
               <Link
                 to="/admin"
                 onClick={() => setMobileMenuOpen(false)}
-                className="flex items-center gap-2 w-full px-4 py-3 rounded-xl text-sm font-anime bg-gradient-to-r from-purple-500/20 to-sakura/20 text-purple-300 border border-purple-500/20 mb-2"
+                className="flex items-center gap-2 w-full px-4 py-3 rounded-xl text-sm font-anime bg-linear-to-r from-purple-500/20 to-sakura/20 text-purple-300 border border-purple-500/20 mb-2"
               >
                 <Shield className="w-5 h-5" /> ⚡ Admin Panel
               </Link>

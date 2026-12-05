@@ -57,8 +57,8 @@ export default function Index() {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {features.map(({ icon: Icon, title, desc, gradient }) => (
             <div key={title} className="glass rounded-2xl p-5 hover:scale-[1.02] transition-transform relative overflow-hidden group">
-              <div className={`absolute top-0 left-0 right-0 h-1 bg-gradient-to-r ${gradient}`} />
-              <div className={`w-12 h-12 rounded-2xl flex items-center justify-center bg-gradient-to-br ${gradient} mb-3 group-hover:scale-110 transition-transform`}>
+              <div className={`absolute top-0 left-0 right-0 h-1 bg-linear-to-r ${gradient}`} />
+              <div className={`w-12 h-12 rounded-2xl flex items-center justify-center bg-linear-to-br ${gradient} mb-3 group-hover:scale-110 transition-transform`}>
                 <Icon className="w-6 h-6 text-white" />
               </div>
               <h3 className="font-heading text-lg tracking-wider mb-1">{title}</h3>
@@ -69,7 +69,7 @@ export default function Index() {
 
         {/* Security badge */}
         <div className="mt-12 glass rounded-2xl p-5 flex items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl flex items-center justify-center bg-gradient-to-br from-green-400 to-emerald-500 flex-shrink-0">
+          <div className="w-12 h-12 rounded-2xl flex items-center justify-center bg-linear-to-br from-green-400 to-emerald-500 shrink-0">
             <Shield className="w-6 h-6 text-white" />
           </div>
           <div>

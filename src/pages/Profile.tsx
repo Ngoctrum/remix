@@ -136,7 +136,7 @@ export default function Profile() {
             </div>
 
             {/* Level badge */}
-            <div className={`px-4 py-1.5 rounded-full bg-gradient-to-r ${level.gradient} text-white text-sm font-anime`}>
+            <div className={`px-4 py-1.5 rounded-full bg-linear-to-r ${level.gradient} text-white text-sm font-anime`}>
               {level.name}
             </div>
 
@@ -156,7 +156,7 @@ export default function Profile() {
                 placeholder="Username"
               />
               <Button onClick={saveUsername} disabled={saving || username === profile?.username} size="icon"
-                className="bg-gradient-sakura text-primary-foreground rounded-xl hover:opacity-90 flex-shrink-0">
+                className="bg-gradient-sakura text-primary-foreground rounded-xl hover:opacity-90 shrink-0">
                 <Save className="w-4 h-4" />
               </Button>
             </div>
@@ -189,8 +189,8 @@ export default function Profile() {
         <div className="grid grid-cols-2 gap-3">
           {statCards.map(({ label, value, icon: Icon, gradient }) => (
             <div key={label} className="glass rounded-2xl p-4 hover:scale-105 transition-transform relative overflow-hidden">
-              <div className={`absolute top-0 left-0 right-0 h-1 bg-gradient-to-r ${gradient}`} />
-              <div className={`w-10 h-10 rounded-xl flex items-center justify-center bg-gradient-to-br ${gradient} mb-2`}>
+              <div className={`absolute top-0 left-0 right-0 h-1 bg-linear-to-r ${gradient}`} />
+              <div className={`w-10 h-10 rounded-xl flex items-center justify-center bg-linear-to-br ${gradient} mb-2`}>
                 <Icon className="w-5 h-5 text-white" />
               </div>
               <p className="text-[10px] text-muted-foreground uppercase tracking-wider font-anime">{label}</p>

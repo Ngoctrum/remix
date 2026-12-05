@@ -81,7 +81,7 @@ function ImageCarousel({ images, alt }: { images: string[]; alt: string }) {
         alt={`${alt} ${current + 1}`}
         className="w-full h-56 sm:h-72 object-cover transition-all duration-500"
       />
-      <div className="absolute inset-0 bg-gradient-to-t from-background/80 via-transparent to-transparent" />
+      <div className="absolute inset-0 bg-linear-to-t from-background/80 via-transparent to-transparent" />
 
       {images.length > 1 && (
         <>

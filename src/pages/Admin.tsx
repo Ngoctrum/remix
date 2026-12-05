@@ -32,12 +32,12 @@ function AdminWelcome() {
 
   return (
     <div className="glass rounded-3xl p-6 relative overflow-hidden mb-6">
-      <div className="absolute inset-0 bg-gradient-to-r from-purple-500/10 via-sakura/10 to-cyan-500/10" />
-      <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-bl from-sakura/20 to-transparent rounded-bl-full" />
+      <div className="absolute inset-0 bg-linear-to-r from-purple-500/10 via-sakura/10 to-cyan-500/10" />
+      <div className="absolute top-0 right-0 w-32 h-32 bg-linear-to-bl from-sakura/20 to-transparent rounded-bl-full" />
       <div className="relative flex items-center gap-4">
         <div className="relative">
           <img src={mascot} alt="mascot" className="w-16 h-16 animate-float" />
-          <div className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-gradient-to-r from-purple-500 to-sakura flex items-center justify-center">
+          <div className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-linear-to-r from-purple-500 to-sakura flex items-center justify-center">
             <Shield className="w-3 h-3 text-white" />
           </div>
         </div>
@@ -95,8 +95,8 @@ function AdminOverview() {
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
         {mainStats.map(({ label, value, icon: Icon, gradient, change }) => (
           <div key={label} className="glass rounded-2xl p-4 relative overflow-hidden group hover:scale-[1.02] transition-transform">
-            <div className={`absolute top-0 left-0 right-0 h-1 bg-gradient-to-r ${gradient}`} />
-            <div className={`w-9 h-9 rounded-xl flex items-center justify-center bg-gradient-to-br ${gradient} shadow-lg`}>
+            <div className={`absolute top-0 left-0 right-0 h-1 bg-linear-to-r ${gradient}`} />
+            <div className={`w-9 h-9 rounded-xl flex items-center justify-center bg-linear-to-br ${gradient} shadow-lg`}>
               <Icon className="w-4 h-4 text-white" />
             </div>
             <p className="text-[10px] text-muted-foreground font-anime uppercase mt-2">{label}</p>
@@ -294,7 +294,7 @@ function AdminUsers() {
             <div key={u.id} className="glass rounded-2xl p-3 sm:p-4 flex items-center justify-between gap-2">
               <div className="flex items-center gap-3 min-w-0">
                 <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-xs font-heading ${
-                  role === 'admin' ? 'bg-gradient-to-br from-purple-500 to-sakura text-white' : 'bg-muted/50 text-foreground'
+                  role === 'admin' ? 'bg-linear-to-br from-purple-500 to-sakura text-white' : 'bg-muted/50 text-foreground'
                 }`}>
                   {u.username?.charAt(0).toUpperCase() ?? '?'}
                 </div>

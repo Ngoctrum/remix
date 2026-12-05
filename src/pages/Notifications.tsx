@@ -93,14 +93,14 @@ export default function Notifications() {
                 !notif.is_read ? 'glow-border-sakura' : 'opacity-70'
               } hover:opacity-100`}
             >
-              <div className={`absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b ${gradient}`} />
-              <div className={`w-10 h-10 rounded-xl flex-shrink-0 flex items-center justify-center bg-gradient-to-br ${gradient}`}>
+              <div className={`absolute left-0 top-0 bottom-0 w-1 bg-linear-to-b ${gradient}`} />
+              <div className={`w-10 h-10 rounded-xl shrink-0 flex items-center justify-center bg-linear-to-br ${gradient}`}>
                 <Icon className="w-5 h-5 text-white" />
               </div>
               <div className="flex-1 min-w-0 pl-1">
                 <div className="flex items-center gap-2">
                   <h3 className="font-heading text-sm tracking-wider truncate">{notif.title}</h3>
-                  {!notif.is_read && <div className="w-2 h-2 rounded-full bg-sakura flex-shrink-0" />}
+                  {!notif.is_read && <div className="w-2 h-2 rounded-full bg-sakura shrink-0" />}
                 </div>
                 <p className="text-xs text-muted-foreground font-anime mt-0.5">{notif.message}</p>
                 <p className="text-[10px] text-muted-foreground font-anime mt-1">
@@ -110,7 +110,7 @@ export default function Notifications() {
               <Button
                 size="sm"
                 variant="ghost"
-                className="flex-shrink-0 text-muted-foreground hover:text-destructive"
+                className="shrink-0 text-muted-foreground hover:text-destructive"
                 onClick={(e) => { e.stopPropagation(); deleteNotif(notif.id); }}
               >
                 <X className="w-4 h-4" />

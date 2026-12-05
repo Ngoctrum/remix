@@ -35,7 +35,7 @@ export default function Rewards() {
   return (
     <UserLayout>
       <div className="mb-6">
-        <h1 className="font-heading text-3xl sm:text-4xl text-gradient-gold tracking-wider">PHẦN THƯỞNG</h1>
+        <h1 className="font-heading text-2xl sm:text-4xl text-gradient-gold tracking-wider">PHẦN THƯỞNG</h1>
         <p className="text-muted-foreground mt-1 text-sm font-anime">✨ Đổi coin lấy phần thưởng hấp dẫn~</p>
       </div>
 
@@ -46,23 +46,23 @@ export default function Rewards() {
           const gradient = providerGradients[reward.provider] || 'from-sakura to-purple';
           return (
             <div key={reward.id} className="glass rounded-2xl overflow-hidden flex flex-col justify-between hover:glow-border-sakura transition-all group">
-              <div className={`h-1.5 bg-gradient-to-r ${gradient}`} />
+              <div className={`h-1.5 bg-linear-to-r ${gradient}`} />
               <div className="p-4 sm:p-5 flex-1 flex flex-col">
                 <div className="flex items-center justify-between mb-3">
-                  <div className={`w-11 h-11 rounded-2xl flex items-center justify-center bg-gradient-to-br ${gradient} group-hover:scale-110 group-hover:animate-wiggle transition-transform`}>
+                  <div className={`w-11 h-11 rounded-2xl flex items-center justify-center bg-linear-to-br ${gradient} group-hover:scale-110 group-hover:animate-wiggle transition-transform`}>
                     <ProviderIcon className="w-5 h-5 text-white" />
                   </div>
                   <span className="text-[10px] bg-muted px-2.5 py-1 rounded-full text-muted-foreground font-anime">{reward.provider}</span>
                 </div>
-                <h3 className="font-heading text-lg tracking-wider mb-1">{reward.name}</h3>
+                <h3 className="font-heading text-lg tracking-wider mb-1 break-words">{reward.name}</h3>
                 <p className="text-xs text-muted-foreground mb-4 flex-1 font-anime">{reward.description}</p>
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-1.5 min-w-0">
                     <Coins className="w-4 h-4 text-accent" />
                     <span className="font-heading text-xl text-gradient-gold">{reward.coin_cost}</span>
                   </div>
                   <Button onClick={() => redeem(reward.id)} disabled={!canAfford || loading === reward.id} size="sm"
-                    className={canAfford ? `bg-gradient-to-r ${gradient} text-white font-anime rounded-xl hover:opacity-90 border-0` : 'font-anime rounded-xl'}
+                    className={canAfford ? `bg-linear-to-r ${gradient} text-white font-anime rounded-xl hover:opacity-90 border-0` : 'font-anime rounded-xl'}
                     variant={canAfford ? 'default' : 'secondary'}>
                     {loading === reward.id ? '...' : canAfford ? '🌸 Đổi ngay' : 'Thiếu coin'}
                   </Button>

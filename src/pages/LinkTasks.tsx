@@ -123,7 +123,7 @@ export default function LinkTasks() {
                     <h3 className="font-heading text-lg tracking-wider">{task.name}</h3>
                     {task.description && <p className="text-xs text-muted-foreground font-anime mt-1">{task.description}</p>}
                   </div>
-                  {done && <CheckCircle className="w-5 h-5 text-green-400 flex-shrink-0" />}
+                  {done && <CheckCircle className="w-5 h-5 text-green-400 shrink-0" />}
                 </div>
 
                 <div className="flex items-center gap-3 mb-3 text-xs font-anime text-muted-foreground">
