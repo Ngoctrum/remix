@@ -167,10 +167,10 @@
   @media (width >= 1400px) { max-width: 1400px; }
 }
 
-@utility text-gradient-mint { background-clip: text; color: transparent; background-image: var(--gradient-mint); }
-@utility text-gradient-sakura { background-clip: text; color: transparent; background-image: var(--gradient-sakura); }
-@utility text-gradient-gold { background-clip: text; color: transparent; background-image: var(--gradient-gold); }
-@utility text-gradient-aurora { background-clip: text; color: transparent; background-image: var(--gradient-aurora); }
+@utility text-gradient-mint { background-clip: text; color: transparent; background-image: var(--gradient-mint); @supports not (background-clip: text) { -webkit-background-clip: text; } }
+@utility text-gradient-sakura { background-clip: text; color: transparent; background-image: var(--gradient-sakura); @supports not (background-clip: text) { -webkit-background-clip: text; } }
+@utility text-gradient-gold { background-clip: text; color: transparent; background-image: var(--gradient-gold); @supports not (background-clip: text) { -webkit-background-clip: text; } }
+@utility text-gradient-aurora { background-clip: text; color: transparent; background-image: var(--gradient-aurora); @supports not (background-clip: text) { -webkit-background-clip: text; } }
 @utility bg-gradient-mint { background-image: var(--gradient-mint); }
 @utility bg-gradient-sakura { background-image: var(--gradient-sakura); }
 @utility bg-gradient-gold { background-image: var(--gradient-gold); }
