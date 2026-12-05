@@ -23,13 +23,20 @@ const Body = z.discriminatedUnion('action', [
 const ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const ticketCode = () => 'TK' + Array.from(crypto.getRandomValues(new Uint8Array(6)), (b) => ALPHA[b % ALPHA.length]).join('');
 
+const STATUS_TEXT: Record<string, string> = {
+  pending: 'Đang chờ xử lý', processing: 'Đang xử lý', queued: 'Đang xếp hàng', ready: 'Sẵn sàng dùng', active: 'Đang hoạt động',
+  completed: 'Đã hoàn tất', success: 'Thành công', failed: 'Bị lỗi', error: 'Bị lỗi', expired: 'Đã hết hạn', cancelled: 'Đã hủy',
+  refunded: 'Đã hoàn coin', awaiting_link: 'Đang tạo link điều khiển', creating: 'Đang tạo máy', offline: 'Máy đang tắt', online: 'Máy đang bật',
+};
+const statusText = (s: string | null | undefined) => (s && STATUS_TEXT[s]) || 'Đang xử lý';
+
 async function notify(service: SupabaseClient, userId: string, title: string, message: string, link: string) {
   await service.from('notifications').insert({ user_id: userId, type: 'system', title, message, link });
 }
 
 // Ask PayOS for the real state of a top-up; credit when paid, otherwise report.
 async function recheckTopup(service: SupabaseClient, topup: any) {
-  if (topup.status === 'cancelled' || topup.status === 'refunded') return { ok: false, state: 'cancelled', message: 'Đơn này đã đóng, cần hỏi thêm thì gửi vé hỗ trợ.' };
+  if (topup.status === 'refunded') return { ok: false, state: 'closed', message: 'Đơn này đã đóng, cần hỏi thêm thì gửi vé hỗ trợ.' };
   if (topup.status === 'paid') return { ok: true, state: 'paid', message: 'Giao dịch đã được cộng coin trước đó.' };
   if (!topup.payos_order_code) return { ok: false, state: 'unknown', message: 'Đơn này cần admin kiểm tra giúp bạn.' };
   await service.from('topups').update({ last_checked_at: new Date().toISOString(), check_count: (topup.check_count ?? 0) + 1 }).eq('id', topup.id);
@@ -40,9 +47,9 @@ async function recheckTopup(service: SupabaseClient, topup: any) {
     const ref = payment.transactions?.[0]?.reference ?? 'recheck';
     const { data } = await service.rpc('payos_credit', { _order_code: Number(topup.payos_order_code), _reference: ref, _amount: Number(payment.amountPaid || payment.amount), _payload: payment as any });
     if (data === 'credited' || data === 'duplicate' || data === 'already_paid') return { ok: true, state: 'paid', message: 'Tiền đã về, coin đã vào ví của bạn.' };
-    return { ok: false, state: String(data), message: data === 'underpaid' ? 'Số tiền nhận được thiếu, cần admin kiểm tra.' : 'Cần admin kiểm tra.' };
+    return { ok: false, state: String(data), message: data === 'underpaid' ? 'Số tiền nhận được thiếu, admin sẽ kiểm tra giúp bạn.' : 'Admin sẽ kiểm tra giúp bạn.' };
   }
-  if (payment.status === 'CANCELLED') return { ok: false, state: 'cancelled', message: 'Đơn này đã bị hủy, chưa có tiền về.' };
+  if (payment.status === 'CANCELLED' || topup.status === 'cancelled') return { ok: false, state: 'cancelled', message: 'Đơn này đã bị hủy, chưa có tiền về.' };
   if (payment.status === 'EXPIRED' || new Date(topup.expires_at) < new Date()) return { ok: false, state: 'expired', message: 'Đơn đã hết hạn và chưa thấy tiền về.' };
   return { ok: false, state: 'pending', message: 'Chưa thấy tiền về.' };
 }
@@ -63,7 +70,7 @@ async function autoCheck(service: SupabaseClient, userId: string, category: stri
       ? await service.from('ugphone_activations').select('*').eq('user_id', userId).eq('public_code', r).limit(1)
       : await service.from('ugphone_activations').select('*').eq('user_id', userId).order('updated_at', { ascending: false }).limit(1);
     const a = data?.[0];
-    out.push(a ? { check: `UGPhone ${a.public_code}`, result: `Trạng thái: ${a.status}${a.device_status ? ', máy: ' + a.device_status : ''}${a.last_error ? ', lỗi: ' + a.last_error : ''}`, ok: a.device_status === 'ready' }
+    out.push(a ? { check: `UGPhone ${a.public_code}`, result: `${statusText(a.status)}${a.device_status ? ', máy: ' + statusText(a.device_status) : ''}${a.last_error ? ', có lỗi khi kích hoạt' : ''}`, ok: a.device_status === 'ready' }
       : { check: 'UGPhone', result: 'Chưa có lần kích hoạt nào.', ok: false });
   }
   if (category === 'xcloud' || category === 'no_connection') {
@@ -72,12 +79,12 @@ async function autoCheck(service: SupabaseClient, userId: string, category: stri
     if (!x) out.push({ check: 'XCloud Phone', result: 'Chưa thuê máy nào.', ok: false });
     else {
       const expired = x.end_time && new Date(x.end_time) < new Date();
-      out.push({ check: `XCloud ${x.device_model ?? x.id.slice(0, 8)}`, result: expired ? 'Máy đã hết hạn thuê.' : `Trạng thái: ${x.status}${x.share_url ? ', đã có link điều khiển' : ', chưa có link điều khiển'}`, ok: !expired && x.status === 'ready' });
+      out.push({ check: `XCloud ${x.device_model ?? x.id.slice(0, 8)}`, result: expired ? 'Máy đã hết hạn thuê.' : `${statusText(x.status)}${x.share_url ? ', đã có link điều khiển' : ', chưa có link điều khiển'}`, ok: !expired && x.status === 'ready' });
     }
   }
   if (category === 'order') {
     const { data } = await service.from('shop_orders').select('id,status,created_at').eq('user_id', userId).order('created_at', { ascending: false }).limit(1);
-    out.push(data?.[0] ? { check: 'Đơn hàng gần nhất', result: `Trạng thái: ${data[0].status}`, ok: data[0].status === 'completed' } : { check: 'Đơn hàng', result: 'Chưa có đơn hàng.', ok: false });
+    out.push(data?.[0] ? { check: 'Đơn hàng gần nhất', result: statusText(data[0].status), ok: data[0].status === 'completed' } : { check: 'Đơn hàng', result: 'Chưa có đơn hàng.', ok: false });
   }
   if (!out.length) out.push({ check: 'Tự kiểm tra', result: 'Loại yêu cầu này cần nhân viên xem.', ok: false });
   return { out, solved };
@@ -219,11 +226,11 @@ export const handle = (async (request: Request): Promise<Response> => {
       if (b.decision === 'recheck') {
         const c = await recheckTopup(service, t);
         if (!c.ok) return json({ error: c.message }, 409);
-        resolution = 'PayOS xác nhận: ' + c.message;
+        resolution = 'Đã kiểm tra lại: ' + c.message;
       }
       if (b.decision === 'credit') {
         const { data } = await service.rpc('payos_credit', { _order_code: Number(t.payos_order_code), _reference: 'manual:' + user.id, _amount: t.amount_vnd, _payload: { manual: true, by: user.id, note: b.note } });
-        if (!['credited', 'already_paid', 'duplicate'].includes(String(data))) return json({ error: 'Không cộng được coin: ' + data }, 400);
+        if (!['credited', 'already_paid', 'duplicate'].includes(String(data))) return json({ error: data === 'underpaid' ? 'Không cộng được coin: khách chuyển thiếu tiền.' : 'Không cộng được coin cho đơn này, hãy dùng nút Cộng coin ở tab Biên nhận.' }, 400);
         resolution = 'Admin cộng tay. ' + b.note;
       }
       await service.from('payment_reviews').update({ status: b.decision === 'reject' ? 'rejected' : 'resolved', resolution, resolved_by: user.id, resolved_at: new Date().toISOString() }).eq('id', r.id);

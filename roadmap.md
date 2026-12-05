@@ -26,3 +26,5 @@
 - [ ] Verify automatic share-link creation end-to-end (waiting: XCloudPhone username/password entered in API Shop, and an admin plan to rent).
 - [x] Replace SePay top-ups with PayOS payment links and signed webhook coin crediting; verify signature, duplicate handling, and the customer flow.
 - [x] Replace the single-key PayOS connector check with direct server calls sending Client ID, API Key, and request signatures as PayOS requires.
+
+- [x] Credit real payments that arrive for cancelled top-ups (PayOS, legacy SePay, "Tôi đã chuyển tiền" recheck); plain Vietnamese support check results.
