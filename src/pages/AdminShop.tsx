@@ -35,7 +35,7 @@ export default function AdminShop() {
         </div>
 
         <Tabs value={tab} onValueChange={setTab}>
-          <TabsList className="glass w-full grid grid-cols-4">
+          <TabsList className="glass w-full grid grid-cols-2 sm:grid-cols-4 h-auto">
             <TabsTrigger value="products" className="text-xs font-anime">Sản phẩm</TabsTrigger>
             <TabsTrigger value="orders" className="text-xs font-anime">Đơn hàng</TabsTrigger>
             <TabsTrigger value="coupons" className="text-xs font-anime">Coupon</TabsTrigger>
@@ -487,13 +487,13 @@ function OrdersTab() {
 
   return (
     <div className="space-y-3">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs text-muted-foreground">Tổng: {orders.length} đơn</p>
         <Button size="sm" variant="outline" onClick={fetchOrders} className="text-xs gap-1"><RefreshCw className="w-3 h-3" /> Refresh</Button>
       </div>
       {orders.map(o => (
         <div key={o.id} className="p-3 rounded-xl glass border border-border/50 space-y-1">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="font-heading text-sm">{o.shop_products?.name}</h3>
             <span className={`text-xs font-anime ${statusColors[o.status]}`}>{o.status}</span>
           </div>

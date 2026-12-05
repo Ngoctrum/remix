@@ -59,10 +59,10 @@ export default function Support() {
   return (
     <UserLayout>
       <div className="max-w-3xl mx-auto space-y-5">
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-linear-to-r from-purple-500 to-sakura flex items-center justify-center"><LifeBuoy className="w-5 h-5 text-white" /></div>
-            <div><h1 className="font-heading text-2xl text-gradient-sakura">HỖ TRỢ</h1><p className="text-xs text-muted-foreground">Hệ thống tự kiểm tra trước, chưa xong mới chuyển nhân viên.</p></div>
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-10 h-10 shrink-0 rounded-xl bg-linear-to-r from-purple-500 to-sakura flex items-center justify-center"><LifeBuoy className="w-5 h-5 text-white" /></div>
+            <div className="min-w-0"><h1 className="font-heading text-2xl text-gradient-sakura">HỖ TRỢ</h1><p className="text-xs text-muted-foreground">Hệ thống tự kiểm tra trước, chưa xong mới chuyển nhân viên.</p></div>
           </div>
           {!creating && <Button size="sm" onClick={() => setParams({ new: 'other' })}><Plus className="w-4 h-4 mr-1" />Tạo vé</Button>}
         </div>
@@ -70,7 +70,7 @@ export default function Support() {
         {(creating || selected) && <Button variant="ghost" size="sm" onClick={() => setParams({})}><ArrowLeft className="w-4 h-4 mr-1" />Danh sách vé</Button>}
 
         {creating ? (
-          <form className="glass-card rounded-2xl p-5 space-y-3" onSubmit={(e) => { e.preventDefault(); create.mutate(); }}>
+          <form className="glass-card rounded-2xl p-4 sm:p-5 space-y-3" onSubmit={(e) => { e.preventDefault(); create.mutate(); }}>
             <label className="block text-sm">Loại lỗi
               <select className="mt-1 w-full rounded-md border border-input bg-background px-3 py-2" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}>
                 {Object.entries(TICKET_CATEGORIES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
@@ -84,13 +84,13 @@ export default function Support() {
           </form>
         ) : selected ? (
           !ticket ? (tickets.isLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : <p className="text-sm text-muted-foreground">Không tìm thấy vé này.</p>) : (
-            <div className="glass-card rounded-2xl p-5 space-y-4">
+            <div className="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
               <TicketThread ticket={ticket} />
               {ticket.status !== 'closed' && (
                 <form className="space-y-2" onSubmit={(e) => { e.preventDefault(); if (reply.trim()) send.mutate(); }}>
                   <Textarea rows={3} maxLength={4000} placeholder="Nhập tin nhắn cho nhân viên..." value={reply} onChange={(e) => setReply(e.target.value)} />
-                  <div className="flex gap-2 items-center">
-                    <Input type="file" accept="image/*" multiple onChange={(e) => setReplyFiles(Array.from(e.target.files ?? []))} />
+                  <div className="flex flex-col sm:flex-row gap-2 sm:items-center">
+                    <Input type="file" className="min-w-0" accept="image/*" multiple onChange={(e) => setReplyFiles(Array.from(e.target.files ?? []))} />
                     <Button type="submit" disabled={send.isPending || !reply.trim()}>{send.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Gửi'}</Button>
                   </div>
                 </form>
@@ -98,11 +98,11 @@ export default function Support() {
             </div>
           )
         ) : (
-          <div className="glass-card rounded-2xl p-5">
+          <div className="glass-card rounded-2xl p-4 sm:p-5">
             {tickets.isLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : tickets.isError ? <p className="text-sm text-destructive">Không tải được vé.</p> : !tickets.data!.length ? <p className="text-sm text-muted-foreground">Bạn chưa có vé hỗ trợ nào.</p> : (
               <div className="space-y-2">
                 {tickets.data!.map((t) => (
-                  <button key={t.id} type="button" onClick={() => setParams({ ticket: t.id })} className="w-full text-left border-b border-border/40 pb-2 flex justify-between gap-3">
+                  <button key={t.id} type="button" onClick={() => setParams({ ticket: t.id })} className="w-full text-left border-b border-border/40 pb-2 grid grid-cols-[minmax(0,1fr)_auto] gap-3">
                     <span className="min-w-0"><span className="font-mono text-xs text-muted-foreground">{t.code}</span> <span className="block truncate">{t.title}</span></span>
                     <span className="text-xs shrink-0 text-right">{TICKET_STATUS[t.status]}<br /><span className="text-muted-foreground">{new Date(t.created_at).toLocaleDateString('vi-VN')}</span></span>
                   </button>

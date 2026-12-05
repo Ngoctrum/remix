@@ -291,7 +291,7 @@ function AdminUsers() {
         {filtered.map(u => {
           const role = getUserRole(u.user_id);
           return (
-            <div key={u.id} className="glass rounded-2xl p-3 sm:p-4 flex items-center justify-between gap-2">
+            <div key={u.id} className="glass rounded-2xl p-3 sm:p-4 flex flex-wrap items-center justify-between gap-2 [&>*:first-child]:min-w-0 [&>*:first-child]:flex-1">
               <div className="flex items-center gap-3 min-w-0">
                 <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-xs font-heading ${
                   role === 'admin' ? 'bg-linear-to-br from-purple-500 to-sakura text-white' : 'bg-muted/50 text-foreground'
@@ -388,7 +388,7 @@ function AdminTasks() {
       </div>
       <div className="space-y-2 max-h-[60vh] overflow-y-auto">
         {filtered.map(task => (
-          <div key={task.id} className="glass rounded-2xl p-3 flex items-center justify-between gap-2">
+          <div key={task.id} className="glass rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2 [&>*:first-child]:min-w-0 [&>*:first-child]:flex-1">
             <div className="flex items-center gap-3 min-w-0">
               <div className={`w-9 h-9 rounded-xl flex items-center justify-center text-xs ${
                 task.type === 'video' ? 'bg-blue-500/20 text-blue-400' :
@@ -468,7 +468,7 @@ function AdminRewards() {
       </div>
       <div className="space-y-2 max-h-[60vh] overflow-y-auto">
         {filtered.map(reward => (
-          <div key={reward.id} className="glass rounded-2xl p-3 flex items-center justify-between gap-2">
+          <div key={reward.id} className="glass rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2 [&>*:first-child]:min-w-0 [&>*:first-child]:flex-1">
             <div className="flex items-center gap-3 min-w-0">
               <div className="w-9 h-9 rounded-xl flex items-center justify-center bg-pink-500/20 text-pink-400"><Gift className="w-4 h-4" /></div>
               <div className="min-w-0">
@@ -574,7 +574,7 @@ function AdminApprovals() {
             <p className="text-center py-8 text-muted-foreground font-anime">Không có task nào cần phê duyệt~ ✨</p>
           ) : (
             pendingTasks.map(t => (
-              <div key={t.id} className="glass rounded-2xl p-4 flex items-center justify-between gap-3">
+              <div key={t.id} className="glass rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 [&>*:first-child]:min-w-0 [&>*:first-child]:flex-1">
                 <div className="min-w-0">
                   <p className="font-heading text-base truncate">{t.tasks?.name ?? 'Không rõ'}</p>
                   <p className="text-xs text-muted-foreground font-anime">User: {t.user_id.slice(0, 8)}... · +{t.tasks?.coin_reward} coin</p>
@@ -607,7 +607,7 @@ function AdminApprovals() {
               const now = new Date();
               const hoursLeft = Math.max(0, Math.round((expiresAt.getTime() - now.getTime()) / (1000 * 60 * 60)));
               return (
-                <div key={r.id} className="glass rounded-2xl p-4 flex items-center justify-between gap-3">
+                <div key={r.id} className="glass rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 [&>*:first-child]:min-w-0 [&>*:first-child]:flex-1">
                   <div className="min-w-0">
                     <p className="font-heading text-base truncate">{r.rewards?.name ?? 'Không rõ'}</p>
                     <p className="text-xs text-muted-foreground font-anime">
@@ -801,7 +801,7 @@ function AdminSystem() {
             { title: 'Kiểm tra đầu vào', desc: 'Kiểm tra cả client + server', status: '✅ Hoạt động' },
           ].map(item => (
             <div key={item.title} className="p-3 rounded-xl bg-green-500/5 border border-green-500/10">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="font-heading text-sm">{item.title}</p>
                 <span className="text-[10px] font-anime text-green-400">{item.status}</span>
               </div>
@@ -825,7 +825,7 @@ function AdminSystem() {
             { title: 'Sao lưu', desc: 'Sao lưu tự động hàng ngày', status: '🟢 Đã lên lịch' },
           ].map(item => (
             <div key={item.title} className="p-3 rounded-xl bg-blue-500/5 border border-blue-500/10">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="font-heading text-sm">{item.title}</p>
                 <span className="text-[10px] font-anime">{item.status}</span>
               </div>

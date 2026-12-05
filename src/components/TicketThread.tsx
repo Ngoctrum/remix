@@ -27,7 +27,7 @@ export default function TicketThread({ ticket }: { ticket: Ticket }) {
   return (
     <div className="space-y-3">
       <div>
-        <p className="text-xs text-muted-foreground">{ticket.code} · {TICKET_CATEGORIES[ticket.category]} · {TICKET_STATUS[ticket.status]}{ticket.related_ref ? ` · ${ticket.related_ref}` : ''}</p>
+        <p className="text-xs text-muted-foreground break-words">{ticket.code} · {TICKET_CATEGORIES[ticket.category]} · {TICKET_STATUS[ticket.status]}{ticket.related_ref ? ` · ${ticket.related_ref}` : ''}</p>
         <h3 className="font-heading text-lg break-words">{ticket.title}</h3>
         <p className="text-sm whitespace-pre-wrap break-words">{ticket.body}</p>
         <Attachments paths={ticket.attachments} />
@@ -36,14 +36,14 @@ export default function TicketThread({ ticket }: { ticket: Ticket }) {
         <div className="rounded-xl border border-border/60 p-3 text-sm space-y-1">
           <p className="font-semibold">Kết quả tự kiểm tra</p>
           {ticket.auto_check.map((c, i) => (
-            <p key={i} className="flex gap-2">{c.ok ? <CheckCircle2 className="w-4 h-4 text-green-400 shrink-0 mt-0.5" /> : <XCircle className="w-4 h-4 text-muted-foreground shrink-0 mt-0.5" />}<span><b>{c.check}:</b> {c.result}</span></p>
+            <p key={i} className="flex gap-2">{c.ok ? <CheckCircle2 className="w-4 h-4 text-green-400 shrink-0 mt-0.5" /> : <XCircle className="w-4 h-4 text-muted-foreground shrink-0 mt-0.5" />}<span className="min-w-0 break-words"><b>{c.check}:</b> {c.result}</span></p>
           ))}
         </div>
       )}
       {messages.isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : messages.isError ? <p className="text-sm text-destructive">Không tải được tin nhắn.</p> : (
         <div className="space-y-2">
           {messages.data!.map((m) => (
-            <div key={m.id} className={`rounded-xl p-3 text-sm ${m.sender_role === 'user' ? 'bg-primary/10 ml-6' : m.sender_role === 'staff' ? 'bg-secondary mr-6' : 'bg-muted/40'}`}>
+            <div key={m.id} className={`rounded-xl p-3 text-sm ${m.sender_role === 'user' ? 'bg-primary/10 ml-3 sm:ml-6' : m.sender_role === 'staff' ? 'bg-secondary mr-3 sm:mr-6' : 'bg-muted/40'}`}>
               <p className="text-xs text-muted-foreground mb-1">{m.sender_role === 'user' ? 'Khách hàng' : m.sender_role === 'staff' ? 'Nhân viên hỗ trợ' : 'Hệ thống'} · {new Date(m.created_at).toLocaleString('vi-VN')}</p>
               <p className="whitespace-pre-wrap break-words">{m.body}</p>
               <Attachments paths={m.attachments} />

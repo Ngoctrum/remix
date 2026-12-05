@@ -93,14 +93,14 @@ export default function AdminSupport() {
               </div>
             </div>
           ) : (
-            <table className="w-full text-sm"><thead><tr className="text-left text-muted-foreground"><th>Mã</th><th>Khách</th><th>Loại</th><th>Tiêu đề</th><th>Trạng thái</th><th>Tạo lúc</th></tr></thead>
+            <table className="w-full min-w-[720px] text-sm [&_th]:px-2 [&_th]:py-2 [&_td]:px-2 [&_td]:align-top"><thead><tr className="text-left text-muted-foreground"><th>Mã</th><th>Khách</th><th>Loại</th><th>Tiêu đề</th><th>Trạng thái</th><th>Tạo lúc</th></tr></thead>
               <tbody>{tickets.map((x) => (
                 <tr key={x.id} className="border-t border-border/40 cursor-pointer hover:bg-muted/30" onClick={() => setParam('ticket', x.id)}>
                   <td className="font-mono py-2">{x.code}</td><td>{who.get(x.user_id) ?? '—'}</td><td>{TICKET_CATEGORIES[x.category]}</td><td className="max-w-xs truncate">{x.title}</td><td>{TICKET_STATUS[x.status]}</td><td>{t(x.created_at)}</td>
                 </tr>))}</tbody></table>
           ))}
           {tab === 'reviews' && (
-            <table className="w-full text-sm"><thead><tr className="text-left text-muted-foreground"><th>Mã nạp</th><th>Số tiền</th><th>Lý do</th><th>Trạng thái</th><th></th></tr></thead>
+            <table className="w-full min-w-[720px] text-sm [&_th]:px-2 [&_th]:py-2 [&_td]:px-2 [&_td]:align-top"><thead><tr className="text-left text-muted-foreground"><th>Mã nạp</th><th>Số tiền</th><th>Lý do</th><th>Trạng thái</th><th></th></tr></thead>
               <tbody>{data.data!.reviews.filter((r) => match(r.topups?.code, r.reason, who.get(r.user_id))).map((r) => (
                 <tr key={r.id} className="border-t border-border/40">
                   <td className="font-mono py-2">{r.topups?.code}</td><td>{vnd(r.topups?.amount_vnd ?? 0)}</td><td>{r.reason}{r.resolution ? ` → ${r.resolution}` : ''}</td><td>{r.status === 'open' ? 'Đang mở' : r.status === 'resolved' ? 'Đã xử lý' : 'Từ chối'}</td>
@@ -112,7 +112,7 @@ export default function AdminSupport() {
                 </tr>))}</tbody></table>
           )}
           {tab === 'receipts' && (
-            <table className="w-full text-sm"><thead><tr className="text-left text-muted-foreground"><th>Mã</th><th>Khách</th><th>Số tiền</th><th>Coin</th><th>Trạng thái</th><th>Tạo</th><th>Thanh toán</th><th></th></tr></thead>
+            <table className="w-full min-w-[720px] text-sm [&_th]:px-2 [&_th]:py-2 [&_td]:px-2 [&_td]:align-top"><thead><tr className="text-left text-muted-foreground"><th>Mã</th><th>Khách</th><th>Số tiền</th><th>Coin</th><th>Trạng thái</th><th>Tạo</th><th>Thanh toán</th><th></th></tr></thead>
               <tbody>{data.data!.topups.filter((x) => match(x.code, x.payos_order_code, who.get(x.user_id))).map((x) => (
                 <tr key={x.id} className="border-t border-border/40"><td className="font-mono py-2">{x.code}</td><td>{who.get(x.user_id) ?? '—'}</td><td>{vnd(x.amount_vnd)}</td><td>{x.coins}</td><td className={topupState(x).tone}>{topupState(x).label}</td><td>{t(x.created_at)}</td><td>{t(x.paid_at)}</td>
                   <td className="whitespace-nowrap space-x-1">
@@ -138,7 +138,7 @@ export default function AdminSupport() {
             </div>
           )}
           {tab === 'logs' && (
-            <table className="w-full text-sm"><thead><tr className="text-left text-muted-foreground"><th>Lúc</th><th>Người làm</th><th>Thao tác</th><th>Đối tượng</th><th>Chi tiết</th></tr></thead>
+            <table className="w-full min-w-[720px] text-sm [&_th]:px-2 [&_th]:py-2 [&_td]:px-2 [&_td]:align-top"><thead><tr className="text-left text-muted-foreground"><th>Lúc</th><th>Người làm</th><th>Thao tác</th><th>Đối tượng</th><th>Chi tiết</th></tr></thead>
               <tbody>{data.data!.logs.filter((l) => match(l.action, l.target)).map((l) => (
                 <tr key={l.id} className="border-t border-border/40"><td className="py-2">{t(l.created_at)}</td><td>{who.get(l.actor_id) ?? l.actor_id?.slice(0, 8)}</td><td>{l.action}</td><td className="font-mono">{l.target}</td><td className="text-xs">{JSON.stringify(l.details)}</td></tr>))}</tbody></table>
           )}

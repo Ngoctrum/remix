@@ -126,7 +126,7 @@ function XCloudOverview() {
   const d = q.data;
   return (
     <section className="glass rounded-xl p-4 space-y-3">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="font-heading tracking-wider flex items-center gap-2"><Cloud className="w-4 h-4" />TÀI KHOẢN XCLOUDPHONE</h2>
         <Button size="sm" variant="ghost" onClick={() => q.refetch()}><RefreshCw className={`w-4 h-4 ${q.isFetching ? 'animate-spin' : ''}`} /></Button>
       </div>
@@ -186,7 +186,7 @@ function HourlyConfig() {
         <label className="text-xs space-y-1">Tối đa mỗi lần (giờ)<Input type="number" min={1} value={f.max_hours} onChange={(e) => setForm({ ...f, max_hours: e.target.value })} /></label>
         <label className="text-xs space-y-1">Mã gói máy<Input value={f.package_code} onChange={(e) => setForm({ ...f, package_code: e.target.value })} /></label>
       </div>
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <label className="flex items-center gap-2 text-sm"><Switch checked={f.is_active} onCheckedChange={(v) => setForm({ ...f, is_active: v })} />Đang bán</label>
         <Button size="sm" disabled={!form} onClick={save}>Lưu</Button>
       </div>
@@ -236,7 +236,7 @@ function Plans() {
 
   return (
     <section className="glass rounded-xl p-4 space-y-3">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="font-heading tracking-wider">GÓI THUÊ XCLOUD PHONE</h2>
         <Button size="sm" onClick={() => setForm({ ...emptyPlan, package_code: freePackages[0]?.code ?? '' })}><Plus className="w-4 h-4 mr-1" />Thêm gói</Button>
       </div>
@@ -300,7 +300,7 @@ function Rentals() {
   };
   return (
     <section className="glass rounded-xl p-4 space-y-3">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="font-heading tracking-wider">ĐƠN THUÊ XCLOUD PHONE</h2>
         <Button size="sm" variant="ghost" onClick={() => q.refetch()}><RefreshCw className="w-4 h-4" /></Button>
       </div>
