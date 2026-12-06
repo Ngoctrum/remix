@@ -15,7 +15,7 @@ export function parseSupportEvent(block: string): SupportEvent | null {
 }
 
 export async function consumeSupportStream(response: Response, onEvent: (event: SupportEvent) => void, signal?: AbortSignal) {
-  if (!response.body) throw new Error('Lovable AI không trả về kết quả');
+  if (!response.body) throw new Error('AI không phản hồi');
   const reader = response.body.getReader();
   const decoder = new TextDecoder();
   let buffer = '', completed = false;

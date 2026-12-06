@@ -90,7 +90,7 @@ export const handle = (async (req: Request): Promise<Response> => {
     });
 
     const text = (res as any).output?.flatMap((o: any) => o.content ?? []).find((c: any) => c.type === "output_text")?.text;
-    if (!text) return json({ error: "AI không trả về kết quả" }, 502);
+    if (!text) return json({ error: "AI không phản hồi" }, 502);
     const parsed = JSON.parse(text);
     const valid = new Set(rows.map((r) => r.user_id));
     parsed.flags = (parsed.flags ?? []).filter((f: any) => valid.has(f.user_id)).map((f: any) => ({ ...f, stats: rows.find((r) => r.user_id === f.user_id) }));

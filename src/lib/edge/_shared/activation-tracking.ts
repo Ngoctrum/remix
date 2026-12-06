@@ -53,7 +53,7 @@ export function sanitizeActivationDescription(value: string): string {
 export function gatewayFailure(error: unknown): { status: number; message: string } {
   const item = error as { statusCode?: number; responseBody?: string; message?: string };
   const status = item?.statusCode && item.statusCode >= 400 && item.statusCode <= 599 ? item.statusCode : 502;
-  let message = 'Lovable AI chưa thể xử lý yêu cầu, vui lòng thử lại sau.';
+  let message = 'AI chưa thể xử lý yêu cầu, vui lòng thử lại sau.';
   if (item?.responseBody) {
     try {
       const body = JSON.parse(item.responseBody);

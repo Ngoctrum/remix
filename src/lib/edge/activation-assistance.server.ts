@@ -23,7 +23,7 @@ export const handle = (async (req: Request): Promise<Response> => {
     const apiKey = Deno.env.get('LOVABLE_API_KEY');
     const auth = req.headers.get('Authorization');
     if (!auth) return json({ error: 'Bạn cần đăng nhập' }, 401);
-    if (!url || !anon || !service || !apiKey) return json({ error: 'Lovable AI chưa được cấu hình' }, 503);
+    if (!url || !anon || !service || !apiKey) return json({ error: 'AI chưa được cấu hình' }, 503);
     const client = createClient(url, anon, { global: { headers: { Authorization: auth } } });
     const admin = createClient(url, service);
     const { data: { user } } = await client.auth.getUser();
@@ -31,7 +31,7 @@ export const handle = (async (req: Request): Promise<Response> => {
     const parsed = bodySchema.safeParse(await req.json().catch(() => null));
     if (!parsed.success) return json({ error: 'Mô tả lỗi cần từ 10 đến 4.000 ký tự' }, 400);
     const { data: block, error: blockError } = await admin.from('activation_ai_access_state').select('http_status,reason').eq('feature', 'activation-assistance').maybeSingle();
-    if (blockError) return json({ error: 'Không thể kiểm tra trạng thái Lovable AI' }, 503);
+    if (blockError) return json({ error: 'Không thể kiểm tra trạng thái AI' }, 503);
     if (block) return json({ error: block.reason }, block.http_status);
     let context = 'Không có trạng thái kích hoạt đính kèm.';
     if (parsed.data.activation_id) {
@@ -73,10 +73,10 @@ export const handle = (async (req: Request): Promise<Response> => {
             const value = part.value;
             if (value.type === 'text-delta') { hasText = true; send('text', { text: value.text }); }
             if (value.type === 'error') { const error = gatewayFailure(value.error); await persistBlock(error); send('error', { message: error.message }); controller.close(); return; }
-            if (value.type === 'finish' && value.finishReason === 'content-filter') { send('error', { message: 'Lovable AI không thể hỗ trợ nội dung này.' }); controller.close(); return; }
+            if (value.type === 'finish' && value.finishReason === 'content-filter') { send('error', { message: 'AI không thể hỗ trợ nội dung này.' }); controller.close(); return; }
             part = await iterator.next();
           }
-          if (!hasText) send('error', { message: 'Lovable AI không trả về hướng xử lý cho yêu cầu này.' });
+          if (!hasText) send('error', { message: 'AI không phản hồi.' });
           else send('done', {});
           controller.close();
         } catch (error) {
@@ -90,6 +90,6 @@ export const handle = (async (req: Request): Promise<Response> => {
     gatewayHeaders.set('Cache-Control', 'no-cache');
     return new Response(stream, { headers: gatewayHeaders });
   } catch {
-    return json({ error: req.signal.aborted ? 'Đã dừng yêu cầu' : 'Không thể kết nối Lovable AI' }, req.signal.aborted ? 499 : 500);
+    return json({ error: req.signal.aborted ? 'Đã dừng yêu cầu' : 'Không thể kết nối AI' }, req.signal.aborted ? 499 : 500);
   }
 });

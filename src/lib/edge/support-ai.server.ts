@@ -46,7 +46,7 @@ export const handle = (async (req: Request): Promise<Response> => {
         for await (const e of events) {
           if (e.type === 'response.output_text.delta') { any = true; send('text', { text: e.delta }); }
         }
-        send(any ? 'done' : 'error', any ? {} : { message: 'AI không trả về gợi ý.' });
+        send(any ? 'done' : 'error', any ? {} : { message: 'AI không phản hồi.' });
       } catch (err) {
         let message = 'Không thể kết nối AI, thử lại sau.';
         if (err instanceof GatewayError) {
