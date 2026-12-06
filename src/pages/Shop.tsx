@@ -1,3 +1,4 @@
+import { invokeApi } from '@/lib/api';
 import { useEffect, useState } from 'react';
 import { useNavigate } from '@/lib/router-compat';
 import { useAuth } from '@/contexts/AuthContext';
@@ -53,6 +54,13 @@ export default function Shop() {
       });
 
       setProducts((prods as any[]).map(p => ({ ...p, stock_count: p.external_id ? (p.external_stock ?? 0) : (countMap[p.id] || 0) })));
+      // Supplier items: refresh to what the shop can really deliver right now (never the raw supplier count).
+      (prods as any[]).filter(p => p.external_id).forEach(p => {
+        invokeApi('parent-site', { body: { action: 'stock', product_id: p.id } }).then(({ data }) => {
+          const n = Number((data as any)?.stock);
+          if (Number.isFinite(n)) setProducts(list => list.map(x => (x.id === p.id ? { ...x, stock_count: n } : x)));
+        }).catch(() => {});
+      });
     } else {
       setProducts([]);
     }
