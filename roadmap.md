@@ -28,3 +28,7 @@
 - [x] Replace the single-key PayOS connector check with direct server calls sending Client ID, API Key, and request signatures as PayOS requires.
 
 - [x] Credit real payments that arrive for cancelled top-ups (PayOS, legacy SePay, "Tôi đã chuyển tiền" recheck); plain Vietnamese support check results.
+
+- [ ] Unify in-site floating notices, progress, status icons and replace browser confirmation/input boxes.
+- [ ] UGPhone quantity purchases, success notice and order navigation; balance-limited stock and safe insufficient-stock errors.
+- [ ] Verify notification/mobile and purchase paths without spending supplier funds.
