@@ -1,4 +1,5 @@
 import { invokeApi } from '@/lib/api';
+import { confirmDialog } from '@/components/AppDialogs';
 import { useEffect, useState, useMemo } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
@@ -255,7 +256,7 @@ function AdminUsers() {
   };
 
   const del = async (id: string) => {
-    if (!confirm('Xóa user này? Dữ liệu sẽ bị xóa vĩnh viễn!')) return;
+    if (!(await confirmDialog({ title: 'Xóa user này?', description: 'Dữ liệu sẽ bị xóa vĩnh viễn!', confirmText: 'Xóa', destructive: true }))) return;
     await supabase.from('profiles').delete().eq('id', id);
     toast.success('Đã xóa'); load();
   };
@@ -370,7 +371,7 @@ function AdminTasks() {
     setForm({ name: '', description: '', type: 'video', coin_reward: 0 }); load();
   };
 
-  const del = async (id: string) => { if (!confirm('Xóa task?')) return; await supabase.from('tasks').delete().eq('id', id); toast.success('Đã xóa'); load(); };
+  const del = async (id: string) => { if (!(await confirmDialog({ title: 'Xóa nhiệm vụ này?', confirmText: 'Xóa', destructive: true }))) return; await supabase.from('tasks').delete().eq('id', id); toast.success('Đã xóa'); load(); };
 
   const filtered = tasks.filter(t => t.name?.toLowerCase().includes(search.toLowerCase()));
 
@@ -450,7 +451,7 @@ function AdminRewards() {
     setForm({ name: '', provider: '', coin_cost: 0, description: '' }); load();
   };
 
-  const del = async (id: string) => { if (!confirm('Xóa reward?')) return; await supabase.from('rewards').delete().eq('id', id); toast.success('Đã xóa'); load(); };
+  const del = async (id: string) => { if (!(await confirmDialog({ title: 'Xóa phần thưởng này?', confirmText: 'Xóa', destructive: true }))) return; await supabase.from('rewards').delete().eq('id', id); toast.success('Đã xóa'); load(); };
 
   const filtered = rewards.filter(r => r.name?.toLowerCase().includes(search.toLowerCase()));
 

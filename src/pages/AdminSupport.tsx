@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { confirmDialog, promptDialog } from '@/components/AppDialogs';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSearchParams } from '@/lib/router-compat';
 import { useUserPreference } from '@/hooks/use-user-preference';
@@ -106,8 +107,8 @@ export default function AdminSupport() {
                   <td className="font-mono py-2">{r.topups?.code}</td><td>{vnd(r.topups?.amount_vnd ?? 0)}</td><td>{r.reason}{r.resolution ? ` → ${r.resolution}` : ''}</td><td>{r.status === 'open' ? 'Đang mở' : r.status === 'resolved' ? 'Đã xử lý' : 'Từ chối'}</td>
                   <td className="whitespace-nowrap">{r.status === 'open' && <>
                     <Button size="sm" variant="outline" onClick={() => act.mutate({ action: 'resolve_review', review_id: r.id, decision: 'recheck' })}>Kiểm tra lại</Button>{' '}
-                    <Button size="sm" onClick={() => { if (confirm(`Cộng tay ${r.topups?.coins} coin cho ${r.topups?.code}?`)) act.mutate({ action: 'resolve_review', review_id: r.id, decision: 'credit', note: 'Đã đối soát sao kê' }); }}>Cộng coin</Button>{' '}
-                    <Button size="sm" variant="ghost" onClick={() => { const note = prompt('Lý do từ chối?'); if (note) act.mutate({ action: 'resolve_review', review_id: r.id, decision: 'reject', note }); }}>Từ chối</Button>
+                    <Button size="sm" onClick={async () => { if (await confirmDialog({ title: `Cộng tay ${r.topups?.coins} coin cho ${r.topups?.code}?`, confirmText: 'Cộng coin' })) act.mutate({ action: 'resolve_review', review_id: r.id, decision: 'credit', note: 'Đã đối soát sao kê' }); }}>Cộng coin</Button>{' '}
+                    <Button size="sm" variant="ghost" onClick={async () => { const note = await promptDialog({ title: 'Lý do từ chối?', placeholder: 'Nhập lý do', confirmText: 'Từ chối', destructive: true }); if (note) act.mutate({ action: 'resolve_review', review_id: r.id, decision: 'reject', note }); }}>Từ chối</Button>
                   </>}</td>
                 </tr>))}</tbody></table>
           )}
@@ -117,11 +118,11 @@ export default function AdminSupport() {
                 <tr key={x.id} className="border-t border-border/40"><td className="font-mono py-2">{x.code}</td><td>{who.get(x.user_id) ?? '—'}</td><td>{vnd(x.amount_vnd)}</td><td>{x.coins}</td><td className={topupState(x).tone}>{topupState(x).label}</td><td>{t(x.created_at)}</td><td>{t(x.paid_at)}</td>
                   <td className="whitespace-nowrap space-x-1">
                     {x.status !== 'paid' && x.status !== 'refunded' && <>
-                      <Button size="sm" onClick={() => { if (confirm(`Cộng ${x.coins} coin cho đơn ${x.code}?`)) act.mutate({ action: 'topup_admin', topup_id: x.id, op: 'credit' }); }}>Cộng coin</Button>
-                      <Button size="sm" variant="outline" onClick={() => { const a = Number(prompt('Số tiền (đ)?', String(x.amount_vnd))); if (!a) return; const c = Number(prompt('Số coin?', String(x.coins))); if (c) act.mutate({ action: 'topup_admin', topup_id: x.id, op: 'edit', amount_vnd: a, coins: c }); }}>Sửa</Button>
+                      <Button size="sm" onClick={async () => { if (await confirmDialog({ title: `Cộng ${x.coins} coin cho đơn ${x.code}?`, confirmText: 'Cộng coin' })) act.mutate({ action: 'topup_admin', topup_id: x.id, op: 'credit' }); }}>Cộng coin</Button>
+                      <Button size="sm" variant="outline" onClick={async () => { const a = Number(await promptDialog({ title: `Sửa đơn ${x.code}: số tiền (đ)`, inputType: 'number', defaultValue: String(x.amount_vnd), confirmText: 'Tiếp' })); if (!a) return; const c = Number(await promptDialog({ title: `Sửa đơn ${x.code}: số coin`, inputType: 'number', defaultValue: String(x.coins), confirmText: 'Lưu' })); if (c) act.mutate({ action: 'topup_admin', topup_id: x.id, op: 'edit', amount_vnd: a, coins: c }); }}>Sửa</Button>
                     </>}
-                    {x.status === 'pending' && <Button size="sm" variant="ghost" onClick={() => { if (confirm(`Hủy đơn ${x.code}?`)) act.mutate({ action: 'topup_admin', topup_id: x.id, op: 'cancel' }); }}>Hủy</Button>}
-                    {x.status === 'paid' && <Button size="sm" variant="destructive" onClick={() => { const note = prompt(`Thu hồi ${x.coins} coin của đơn ${x.code}. Lý do?`); if (note) act.mutate({ action: 'topup_admin', topup_id: x.id, op: 'revoke', note }); }}>Thu hồi coin</Button>}
+                    {x.status === 'pending' && <Button size="sm" variant="ghost" onClick={async () => { if (await confirmDialog({ title: `Hủy đơn ${x.code}?`, confirmText: 'Hủy đơn', cancelText: 'Giữ lại', destructive: true })) act.mutate({ action: 'topup_admin', topup_id: x.id, op: 'cancel' }); }}>Hủy</Button>}
+                    {x.status === 'paid' && <Button size="sm" variant="destructive" onClick={async () => { const note = await promptDialog({ title: `Thu hồi ${x.coins} coin của đơn ${x.code}`, description: 'Nhập lý do thu hồi.', placeholder: 'Lý do', confirmText: 'Thu hồi', destructive: true }); if (note) act.mutate({ action: 'topup_admin', topup_id: x.id, op: 'revoke', note }); }}>Thu hồi coin</Button>}
                   </td></tr>))}</tbody></table>
           )}
           {tab === 'locks' && (

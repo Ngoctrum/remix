@@ -123,6 +123,7 @@ export default function ShopProductDetail() {
   const [buying, setBuying] = useState(false);
   const [coupon, setCoupon] = useState<{ code: string; discount: number; final: number } | null>(null);
   const [checkingCoupon, setCheckingCoupon] = useState(false);
+  const [quantity, setQuantity] = useState(1);
 
   useEffect(() => { if (id) fetchProduct(); }, [id]);
 
@@ -135,6 +136,13 @@ export default function ShopProductDetail() {
 
     if (!prod) { setLoading(false); return; }
     setProduct({ ...(prod as any), stock_count: (prod as any).external_id ? ((prod as any).external_stock ?? 0) : (stockData?.length ?? 0) });
+    // Supplier items: refresh how many the shop can really deliver right now.
+    if ((prod as any).external_id) {
+      invokeApi('parent-site', { body: { action: 'stock', product_id: id } }).then(({ data }) => {
+        const n = Number((data as any)?.stock);
+        if (Number.isFinite(n)) setProduct(p => (p ? { ...p, stock_count: n } : p));
+      }).catch(() => {});
+    }
 
     const { data: revs } = await supabase
       .from('shop_reviews')
@@ -158,29 +166,47 @@ export default function ShopProductDetail() {
   const handleBuy = async () => {
     if (!user || !product) return;
     setBuying(true);
+    const pending = toast.loading(`Đang xử lý đơn ${quantity} sản phẩm...`, { description: 'Vui lòng không đóng trang.' });
     try {
-      const { data, error } = (product as any).external_id
-        ? await invokeApi('parent-site', { body: { action: 'buy', product_id: product.id, coupon_code: couponCode || null } })
-        : await supabase.rpc('shop_purchase', {
+      let result: any;
+      if ((product as any).external_id) {
+        const { data, error } = await invokeApi('parent-site', { body: { action: 'buy', product_id: product.id, quantity, coupon_code: couponCode || null } });
+        if (error) throw error;
+        result = data;
+      } else {
+        let sold = 0;
+        for (let i = 0; i < quantity; i++) {
+          const { data, error } = await supabase.rpc('shop_purchase', {
             _user_id: user.id,
             _product_id: product.id,
-            ...(couponCode ? { _coupon_code: couponCode } : {}),
+            ...(couponCode && i === 0 ? { _coupon_code: couponCode } : {}),
           });
-      if (error) throw error;
-      const result = data as any;
-      if (result.success) {
-        fireConfetti();
-        toast.success(result.message);
-        if (result.credentials) {
-          toast.info('Thông tin tài khoản: ' + result.credentials, { duration: 15000 });
+          if (error) throw error;
+          if (!(data as any)?.success) { if (!sold) result = data; break; }
+          sold++;
         }
-        await refreshProfile();
-        fetchProduct();
-      } else {
-        toast.error(result.message);
+        if (sold) result = { success: true, quantity: sold, message: sold === quantity ? `Mua thành công ${sold} sản phẩm!` : `Đã mua ${sold}/${quantity} sản phẩm, phần còn lại chưa bị trừ coin.` };
       }
-    } catch (e: any) {
-      toast.error(e.message);
+      toast.dismiss(pending);
+      if (result?.success) {
+        fireConfetti();
+        toast.success(result.message, {
+          description: 'Mã đã nằm trong Đơn hàng của bạn. Đang chuyển tới Đơn hàng...',
+          action: { label: 'Xem ngay', onClick: () => navigate('/shop/orders') },
+        });
+        await refreshProfile();
+        setTimeout(() => navigate('/shop/orders'), 1200);
+      } else if (result?.code === 'insufficient_stock') {
+        const left = Number(result.available) || 0;
+        setProduct(p => (p ? { ...p, stock_count: left } : p));
+        setQuantity(q => Math.max(1, Math.min(q, left || 1)));
+        toast.warning('Kho hàng không đủ', { description: result.message });
+      } else {
+        toast.error('Chưa mua được', { description: result?.message ?? 'Vui lòng thử lại sau. Coin của bạn chưa bị trừ.' });
+      }
+    } catch {
+      toast.dismiss(pending);
+      toast.error('Chưa mua được', { description: 'Kết nối bị gián đoạn. Vui lòng kiểm tra Đơn hàng trước khi thử lại.' });
     }
     setBuying(false);
   };
@@ -211,7 +237,10 @@ export default function ShopProductDetail() {
   const effectivePrice = getEffectivePrice(product);
   const isFlashSale = product.flash_sale_until && new Date(product.flash_sale_until) > new Date();
   const hasDiscount = product.discount_percent > 0 || isFlashSale;
-  const finalPrice = coupon && coupon.code === couponCode ? coupon.final : effectivePrice;
+  const unitPrice = coupon && coupon.code === couponCode ? coupon.final : effectivePrice;
+  const stockLeft = product.stock_count ?? 0;
+  const maxQty = Math.max(1, Math.min(50, stockLeft));
+  const finalPrice = unitPrice + effectivePrice * (quantity - 1);
   const canBuy = (profile?.coins ?? 0) >= finalPrice;
   const applyCoupon = async () => {
     if (!couponCode.trim()) return;
@@ -383,6 +412,27 @@ export default function ShopProductDetail() {
             )}
           </div>
 
+          {/* Quantity */}
+          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
+            <div className="min-w-0">
+              <p className="text-sm font-anime">Số lượng</p>
+              <p className="text-xs text-muted-foreground font-anime">{stockLeft > 0 ? `Còn ${stockLeft} sản phẩm` : 'Tạm hết hàng'}</p>
+            </div>
+            <div className="flex shrink-0 items-center rounded-xl border border-border/50 glass">
+              <button type="button" aria-label="Giảm" disabled={quantity <= 1 || buying}
+                onClick={() => setQuantity(q => Math.max(1, q - 1))}
+                className="h-10 w-10 text-lg font-bold disabled:opacity-40">−</button>
+              <input
+                type="number" inputMode="numeric" min={1} max={maxQty} value={quantity} disabled={buying}
+                onChange={e => { const n = Math.floor(Number(e.target.value)); setQuantity(Number.isFinite(n) ? Math.max(1, Math.min(maxQty, n)) : 1); }}
+                className="h-10 w-12 bg-transparent text-center font-heading text-base outline-hidden [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
+              />
+              <button type="button" aria-label="Tăng" disabled={quantity >= maxQty || buying}
+                onClick={() => setQuantity(q => Math.min(maxQty, q + 1))}
+                className="h-10 w-10 text-lg font-bold disabled:opacity-40">+</button>
+            </div>
+          </div>
+
           {/* Balance */}
           <div className="flex items-center justify-between text-sm">
             <span className="text-muted-foreground font-anime">Số dư:</span>
@@ -397,7 +447,7 @@ export default function ShopProductDetail() {
             className="w-full bg-gradient-sakura hover:opacity-90 font-anime gap-2 h-12 text-base"
           >
             {buying ? <Loader2 className="w-5 h-5 animate-spin" /> : <ShoppingCart className="w-5 h-5" />}
-            {(product.stock_count ?? 0) === 0 ? 'Hết hàng' : !canBuy ? 'Không đủ coin' : `Mua ngay (${finalPrice} coin)`}
+            {(product.stock_count ?? 0) === 0 ? 'Hết hàng' : !canBuy ? 'Không đủ coin' : `Mua ${quantity > 1 ? quantity + ' sản phẩm' : 'ngay'} (${finalPrice} coin)`}
           </Button>
         </div>
 

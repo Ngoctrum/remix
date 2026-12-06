@@ -1,4 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { confirmDialog } from '@/components/AppDialogs';
 import { useState } from 'react';
 import { Link } from '@/lib/router-compat';
 import UserLayout from '@/components/UserLayout';
@@ -44,7 +45,7 @@ export default function XCloudRent() {
 
   const rentHours = async () => {
     const cost = hours * perHour;
-    if (!confirm(`Thuê XCloud Phone ${hours} giờ với ${cost} coin?`)) return;
+    if (!(await confirmDialog({ title: `Thuê XCloud Phone ${hours} giờ?`, description: `Sẽ trừ ${cost} coin từ ví của bạn.`, confirmText: 'Thuê ngay' }))) return;
     setRenting('hours');
     try {
       const r = await invokeFn('xcloud', { action: 'rent_hours', hours });
@@ -55,7 +56,7 @@ export default function XCloudRent() {
 
   const extend = async (r: any) => {
     const h = extendHours[r.id] ?? 1;
-    if (!confirm(`Gia hạn thêm ${h} giờ với ${h * perHour} coin?`)) return;
+    if (!(await confirmDialog({ title: `Gia hạn thêm ${h} giờ?`, description: `Sẽ trừ ${h * perHour} coin từ ví của bạn.`, confirmText: 'Gia hạn' }))) return;
     setExtending(r.id);
     try {
       await invokeFn('xcloud', { action: 'extend', rental_id: r.id, hours: h });
@@ -84,7 +85,7 @@ export default function XCloudRent() {
   });
 
   const rent = async (plan: any) => {
-    if (!confirm(`Thuê "${plan.name}" (${plan.rental_hours} giờ) với ${plan.price_coins} coin?`)) return;
+    if (!(await confirmDialog({ title: `Thuê "${plan.name}" (${plan.rental_hours} giờ)?`, description: `Sẽ trừ ${plan.price_coins} coin từ ví của bạn.`, confirmText: 'Thuê ngay' }))) return;
     setRenting(plan.id);
     try {
       const r = await invokeFn('xcloud', { action: 'rent', plan_id: plan.id });

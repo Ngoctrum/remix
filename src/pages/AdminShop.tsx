@@ -1,4 +1,5 @@
 import { invokeApi } from '@/lib/api';
+import { confirmDialog } from '@/components/AppDialogs';
 import { useEffect, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import AdminLayout from '@/components/AdminLayout';
@@ -136,7 +137,7 @@ function ProductsTab() {
   };
 
   const deleteProduct = async (id: string) => {
-    if (!confirm('Xóa sản phẩm này?')) return;
+    if (!(await confirmDialog({ title: 'Xóa sản phẩm này?', description: 'Sản phẩm sẽ bị gỡ khỏi cửa hàng.', confirmText: 'Xóa', destructive: true }))) return;
     await supabase.from('shop_products').delete().eq('id', id);
     toast.success('Đã xóa');
     fetchAll();
@@ -472,7 +473,7 @@ function OrdersTab() {
   };
 
   const refundOrder = async (orderId: string) => {
-    if (!confirm('Hoàn tiền đơn hàng này?')) return;
+    if (!(await confirmDialog({ title: 'Hoàn tiền đơn hàng này?', description: 'Coin sẽ được trả lại cho khách.', confirmText: 'Hoàn tiền', destructive: true }))) return;
     const { data, error } = await supabase.rpc('shop_refund', { _order_id: orderId });
     if (error || !data) { toast.error(error?.message || 'Lỗi'); return; }
     toast.success('Đã hoàn tiền!');
@@ -560,7 +561,7 @@ function CouponsTab() {
   };
 
   const deleteCoupon = async (id: string) => {
-    if (!confirm('Xóa coupon này?')) return;
+    if (!(await confirmDialog({ title: 'Xóa coupon này?', confirmText: 'Xóa', destructive: true }))) return;
     await supabase.from('shop_coupons').delete().eq('id', id);
     toast.success('Đã xóa');
     fetchCoupons();

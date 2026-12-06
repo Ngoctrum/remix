@@ -1,4 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { confirmDialog } from '@/components/AppDialogs';
 import { useState } from 'react';
 import AdminLayout from '@/components/AdminLayout';
 import { supabase } from '@/integrations/supabase/client';
@@ -228,7 +229,7 @@ function Plans() {
   };
 
   const remove = async (id: string) => {
-    if (!confirm('Xoá gói thuê này?')) return;
+    if (!(await confirmDialog({ title: 'Xoá gói thuê này?', confirmText: 'Xoá', destructive: true }))) return;
     const { error } = await supabase.from('xcloud_plans').delete().eq('id', id);
     if (error) { toast.error('Không xoá được.'); return; }
     qc.invalidateQueries({ queryKey: ['xcloud-plans-admin'] });
@@ -329,7 +330,7 @@ function Rentals() {
             )}
             {['pending', 'awaiting_link', 'failed'].includes(r.status) && (
               <Button size="sm" variant="ghost" className="text-red-400" disabled={busy === r.id}
-                onClick={() => confirm('Hoàn coin cho khách?') && act(r.id, { action: 'admin_refund' }, 'Đã hoàn coin')}>Hoàn coin</Button>
+                onClick={async () => { if (await confirmDialog({ title: 'Hoàn coin cho khách?', confirmText: 'Hoàn coin', destructive: true })) act(r.id, { action: 'admin_refund' }, 'Đã hoàn coin'); }}>Hoàn coin</Button>
             )}
           </div>
         );

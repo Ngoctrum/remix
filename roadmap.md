@@ -29,6 +29,6 @@
 
 - [x] Credit real payments that arrive for cancelled top-ups (PayOS, legacy SePay, "Tôi đã chuyển tiền" recheck); plain Vietnamese support check results.
 
-- [ ] Unify in-site floating notices, progress, status icons and replace browser confirmation/input boxes.
-- [ ] UGPhone quantity purchases, success notice and order navigation; balance-limited stock and safe insufficient-stock errors.
-- [ ] Verify notification/mobile and purchase paths without spending supplier funds.
+- [x] Unify in-site floating notices, progress, status icons and replace browser confirmation/input boxes.
+- [x] UGPhone quantity purchases, success notice and order navigation; balance-limited stock and safe insufficient-stock errors.
+- [x] Verify notification/mobile and purchase paths without spending supplier funds (real multi-unit supplier purchase still untested).

@@ -2,7 +2,7 @@ import { useEffect, type ReactNode } from "react";
 import { QueryClientProvider, type QueryClient } from "@tanstack/react-query";
 import { createRootRouteWithContext, HeadContent, Outlet, Scripts, Link, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
 import { Toaster as Sonner } from "@/components/ui/sonner";
-import { Toaster } from "@/components/ui/toaster";
+import { AppDialogHost } from "@/components/AppDialogs";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/contexts/AuthContext";
 import CookieConsent from "@/components/CookieConsent";
@@ -56,8 +56,8 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
-        <Toaster />
         <Sonner />
+        <AppDialogHost />
         <AuthProvider>
           <Outlet />
           <CookieConsent />
