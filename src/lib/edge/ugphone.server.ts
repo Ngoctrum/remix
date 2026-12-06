@@ -85,7 +85,7 @@ export const handle = (async (req: Request): Promise<Response> => {
     if (!mapping || !ownsSoldCode(stock, user.id)) return json({ error: "Mã không hợp lệ hoặc không thuộc đơn hàng của bạn" }, 403);
     if ((stock as any)?.locked_at) return json({ error: "Mã này đang tạm khóa để kiểm tra theo vé hỗ trợ. Vui lòng chờ nhân viên xử lý." }, 423);
     const resolved = mapping;
-    const code = mapping.supplier_code;
+    const code = String(mapping.supplier_code ?? "").trim();
     const record = (value: any) => saveActivation(admin, { userId: user.id, stockId: resolved.stock_item_id, publicCode: isPublicCode(alias) ? alias : 'Mã đơn hàng cũ', action: b.action, value, ...(b.server ? { server: b.server } : {}) });
     recordFailure = async () => { await record({ error: 'Không thể kết nối máy chủ kích hoạt' }); };
     const respond = async (value: any) => {

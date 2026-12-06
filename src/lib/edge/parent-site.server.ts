@@ -140,7 +140,11 @@ export const handle = (async (req: Request): Promise<Response> => {
         }
         // The supplier normally returns an array, but a single object or string must not crash the purchase.
         const raw = Array.isArray(res.data) ? res.data : res.data == null ? [] : [res.data];
-        const items: string[] = raw.map((d: any) => typeof d === "string" ? d : (d?.account ?? JSON.stringify(d))).filter(Boolean);
+        // Each order may wrap codes in lists[].account; keep only the trimmed code itself.
+        const items: string[] = raw.flatMap((d: any) => typeof d === "string" ? [d]
+          : Array.isArray(d?.lists) ? d.lists.map((l: any) => typeof l === "string" ? l : l?.account)
+          : [d?.account ?? JSON.stringify(d)])
+          .map((v: any) => String(v ?? "").trim()).filter(Boolean);
         if (!items.length && !leftover) return json({ success: false, message: "Nhà cung cấp chưa trả mã hợp lệ. Coin của bạn chưa bị trừ." });
         if (items.length) {
           const { error: stockError } = await admin.from("shop_stock_items").insert(items.map((credentials) => ({ product_id: prod.id, credentials, status: "available", note: "shopcloudphone " + (res.trans_id ?? "") })));
