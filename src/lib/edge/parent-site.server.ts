@@ -74,13 +74,19 @@ export const handle = (async (req: Request): Promise<Response> => {
         console.error("parent buy failed", res.msg);
         return json({ success: false, message: "Hệ thống đang gặp sự cố máy chủ, vui lòng thử lại sau. Coin của bạn chưa bị trừ." });
       }
-      const items: string[] = (res.data ?? []).map((d: any) => typeof d === "string" ? d : (d.account ?? JSON.stringify(d)));
+      // The supplier normally returns an array, but a single object or string must not crash the purchase.
+      const raw = Array.isArray(res.data) ? res.data : res.data == null ? [] : [res.data];
+      const items: string[] = raw.map((d: any) => typeof d === "string" ? d : (d?.account ?? JSON.stringify(d))).filter(Boolean);
       const credentials = items.join("\n");
       if (!credentials) return json({ success: false, message: "Nhà cung cấp chưa trả mã hợp lệ. Coin của bạn chưa bị trừ." });
       const { error: stockError } = await admin.from("shop_stock_items").insert({ product_id: prod.id, credentials, status: "available", note: "shopcloudphone " + (res.trans_id ?? "") });
       if (stockError) return json({ success: false, message: "Không thể lưu mã đơn hàng. Coin của bạn chưa bị trừ, vui lòng liên hệ hỗ trợ." });
       const { data: result, error } = await supabase.rpc("shop_purchase", { _user_id: user.id, _product_id: prod.id, _coupon_code: body.coupon_code || null });
-      if (error) return json({ success: false, message: error.message });
+      if (error) {
+        // The supplier code is already saved as stock, so the next attempt sells it without buying again.
+        console.error("shop_purchase failed", error.message);
+        return json({ success: false, message: "Không hoàn tất được đơn hàng. Coin của bạn chưa bị trừ, vui lòng thử lại." });
+      }
       return json(result);
     }
 

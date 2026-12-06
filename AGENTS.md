@@ -25,3 +25,4 @@
 - Reviews require an order owned by the reviewer for that product (RLS); link visits are recorded only by verify_link_completion. Why: block forged ratings and coin farming.
 - Ported server handlers read env through src/lib/edge/_shared/deno-env.ts, which maps SUPABASE_ANON_KEY to SUPABASE_PUBLISHABLE_KEY. Why: the app server has no SUPABASE_ANON_KEY, and without it every /api service fails with 500.
 - Server code reads secrets via process.env first (Deno global only as fallback). Why: the published worker has no Deno global, so PayOS showed as not set up there.
+- In PL/pgSQL money functions, test lookups with FOUND or a selected id variable, never `record IS NOT NULL` or fields of a record that may be unassigned. Why: shop_purchase failed every coupon-less sale on an unassigned coupon record.
