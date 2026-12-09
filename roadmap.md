@@ -32,3 +32,8 @@
 - [x] Unify in-site floating notices, progress, status icons and replace browser confirmation/input boxes.
 - [x] UGPhone quantity purchases, success notice and order navigation; balance-limited stock and safe insufficient-stock errors.
 - [x] Verify notification/mobile and purchase paths without spending supplier funds (real multi-unit supplier purchase still untested).
+- [x] Run current automated tests and signed-in customer/admin page checks on desktop and mobile (82 page visits, 5 automated tests passed).
+- [x] Exercise support conversation, payment validation, UGPhone lookup/queue/trial and shop quantity controls without real purchases; record results and limitations in .lovable/reviews/functional-check.md.
+- [x] Fix and regression-test preference writes found not executing during the signed-in UGPhone test.
+- [x] Deduplicate the cancellation notice and give every content page its own title/description found missing during checks.
+- [x] Keep queued confirmation/input boxes above their overlay; verify the two-step admin top-up edit.

@@ -43,7 +43,7 @@ export default function TopUp() {
     setActive(null);
     window.__lovableEvents?.track?.('project.payos_payment_failed', { reason: 'cancelled' });
     navigate('/topup', { replace: true });
-    toast.info('Bạn đã hủy thanh toán. Chưa có coin nào được cộng.');
+    toast.info('Bạn đã hủy thanh toán. Chưa có coin nào được cộng.', { id: 'topup-cancelled' });
   }, [cancelled, navigate]);
 
   const info = useQuery({ queryKey: ['topup-info'], queryFn: () => invokeFn<Info>('topup', { action: 'info' }) });

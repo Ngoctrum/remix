@@ -28,3 +28,4 @@
 - In PL/pgSQL money functions, test lookups with FOUND or a selected id variable, never `record IS NOT NULL` or fields of a record that may be unassigned. Why: shop_purchase failed every coupon-less sale on an unassigned coupon record.
 - Notices: styled sonner Toaster; confirm/input boxes via confirmDialog/promptDialog (src/components/AppDialogs.tsx). Why: no browser pop-ups.
 - Customer supplier stock = min(stock, balance ÷ price) in external_stock (sync + parent-site `stock`). Why: never oversell.
+- Leaf routes supply their own metadata through pageHead. Why: shared root metadata must not hide each page's identity.

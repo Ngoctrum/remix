@@ -29,7 +29,11 @@ export function useUserPreference<T extends Json>(key: string, fallback: T) {
     if (timer.current) clearTimeout(timer.current);
     const uid = userId.current;
     timer.current = setTimeout(() => {
-      void supabase.from('user_preferences').upsert({ user_id: uid, key, value: (next ?? {}) as NonNullable<Json>, updated_at: new Date().toISOString() });
+      void supabase.from('user_preferences')
+        .upsert({ user_id: uid, key, value: (next ?? {}) as NonNullable<Json>, updated_at: new Date().toISOString() })
+        .then(({ error }) => {
+          if (error) console.warn('Could not save user preference', error.code);
+        });
     }, 400);
   }, [key]);
 
