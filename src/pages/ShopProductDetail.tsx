@@ -171,7 +171,10 @@ export default function ShopProductDetail() {
     const pending = toast.loading(`Đang xử lý đơn ${quantity} sản phẩm...`, { description: 'Vui lòng không đóng trang.' });
     try {
       let result: any;
-      if ((product as any).external_id) {
+      if (sandbox && !(product as any).external_id) {
+        // Test mode: own-stock products are simulated too, so no coins or stock change.
+        result = { success: true, sandbox: true, quantity, message: `[Thử nghiệm] Đã giả lập mua ${quantity} sản phẩm, không trừ coin.` };
+      } else if ((product as any).external_id) {
         const { data, error } = await invokeApi('parent-site', { body: { action: 'buy', product_id: product.id, quantity, coupon_code: couponCode || null } });
         if (error) throw error;
         result = data;
