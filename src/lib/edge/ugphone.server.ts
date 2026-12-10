@@ -132,7 +132,7 @@ export const handle = (async (req: Request): Promise<Response> => {
       let data = b.data;
       if (typeof data === "string") { try { data = JSON.parse(data); } catch { return json({ error: "Dữ liệu không hợp lệ" }, 400); } }
       if (!data || typeof data !== "object") return json({ error: "Dữ liệu không hợp lệ" }, 400);
-      const r = await fetch(BUY, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ server, data }) });
+      const r = await fetch(BUY, { method: "POST", headers: { "Content-Type": "application/json", Origin: "https://ugphonetool.io.vn", Referer: "https://ugphonetool.io.vn/buytrial4h/" }, body: JSON.stringify({ server, data }) });
       const t = await r.text();
       try { return respond(JSON.parse(t)); } catch { return json({ error: "Máy chủ đang gặp sự cố, vui lòng thử lại sau" }); }
     }

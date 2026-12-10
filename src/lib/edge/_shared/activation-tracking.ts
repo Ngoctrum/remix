@@ -16,6 +16,8 @@ export function nextActivationState(previous: string | undefined, next: string):
 
 export function deviceSucceeded(value: any): boolean {
   if (!value || value.error || value.success === false) return false;
+  // The buy endpoint reports some failures as success:true with an error message.
+  if (/l[ỗo]i|error|fail|th[aấ]t b[aạ]i/i.test(String(value.message ?? ''))) return false;
   return value.success === true || value.code === 0 || value.status === 'success';
 }
 

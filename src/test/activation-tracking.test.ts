@@ -19,3 +19,10 @@ describe('Activation progress', () => {
     expect(deviceSucceeded({})).toBe(false);
   });
 });
+
+import { deviceSucceeded as ds2 } from '../lib/edge/_shared/activation-tracking';
+import { it as it2, expect as ex2 } from 'vitest';
+it2('treats success:true with an error message as a failed device', () => {
+  ex2(ds2({ success: true, message: 'Lỗi không lấy được mã thanh toán.' })).toBe(false);
+  ex2(ds2({ success: true, message: 'Mua máy thành công' })).toBe(true);
+});
