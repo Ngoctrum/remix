@@ -2,6 +2,7 @@ import { Deno } from "./_shared/deno-env";
 import { createClient } from "@supabase/supabase-js";
 import { corsHeaders } from "@supabase/supabase-js/cors";
 import { z } from "zod";
+import { sandboxEnabled } from './_shared/sandbox.ts';
 import { callPayOS, hmacSHA256, payOSConfig, paymentRequestSignatureData } from './_shared/payos.ts';
 
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), {
@@ -38,7 +39,12 @@ export const handle = (async (request: Request): Promise<Response> => {
     const { data: setting } = await service.from('admin_settings').select('value').eq('key', 'scp_vnd_per_coin').maybeSingle();
     const rate = Number(setting?.value) || 100;
     const config = payOSConfig();
-    if (parsed.data.action === 'info') return json({ ready: config.ready, rate, provider: 'payos' });
+    const sandbox = await sandboxEnabled(service, user.id);
+    if (parsed.data.action === 'info') return json({ ready: config.ready || sandbox, rate, provider: 'payos', sandbox });
+    if (parsed.data.action === 'create' && sandbox) {
+      // Staff test mode: no PayOS link, no top-up row and no coins.
+      return json({ sandbox: true, coins: Math.floor(parsed.data.amount / rate), amount: parsed.data.amount });
+    }
     if (!config.ready) return json({ error: 'Nạp coin đang tạm đóng, bạn quay lại sau nhé.' }, 400);
     if (parsed.data.action === 'confirm_webhook') {
       const { data: isAdmin } = await client.rpc('has_role', { _user_id: user.id, _role: 'admin' });

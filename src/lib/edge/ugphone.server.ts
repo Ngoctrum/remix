@@ -4,6 +4,7 @@ import { isPublicCode, ownsSoldCode, redactSupplierCode } from "./_shared/activa
 import { adminOrderRequests } from './_shared/admin-order-requests.ts';
 import { ACTIVE_ACTIVATION_STATUSES, saveActivation } from './_shared/activation-tracking.ts';
 import { z } from "zod";
+import { sandboxEnabled, sandboxUgphone } from './_shared/sandbox.ts';
 import { corsHeaders } from "@supabase/supabase-js/cors";
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
@@ -46,6 +47,13 @@ export const handle = (async (req: Request): Promise<Response> => {
     if (b.action === 'admin_order_requests') {
       const result = await adminOrderRequests(sb, admin, user.id, b.order_ids ?? []);
       return json(result.body, result.status);
+    }
+    // Staff test mode: simulate the whole activation without calling the supplier or writing tracking.
+    if (await sandboxEnabled(admin, user.id)) {
+      const sandboxCode = String(b.code ?? '').trim().toUpperCase();
+      if (['redeem', 'lookup', 'status', 'buy'].includes(b.action) && !isPublicCode(sandboxCode)) return json({ error: 'Chế độ thử nghiệm: nhập mã dạng MR-123-456' }, 400);
+      if (b.action === 'buy' && !SERVERS.includes(String(b.server ?? ''))) return json({ error: 'Server không hợp lệ' }, 400);
+      return json(sandboxUgphone(b.action, sandboxCode, b.request_id, b.server));
     }
     if (b.action === 'refresh_history') {
       const { data: active, error } = await admin.from('ugphone_activations').select('stock_item_id,public_code').eq('user_id', user.id).in('status', [...ACTIVE_ACTIVATION_STATUSES]).order('updated_at', { ascending: true }).limit(20);

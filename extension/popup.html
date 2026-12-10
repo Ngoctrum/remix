@@ -7,17 +7,21 @@
   <link rel="stylesheet" href="popup.css">
 </head>
 <body>
-  <header><span class="mark" aria-hidden="true">U</span><div><h1>UGPhone</h1><p>Đăng nhập một chạm</p></div></header>
+  <header><img class="mark" src="icons/icon48.png" alt="" width="36" height="36"><div><h1>Đăng nhập UGPhone</h1><p>Dán mã, vào máy ngay</p></div></header>
   <main>
     <form id="login-form">
       <label for="login-data">Mã đăng nhập</label>
-      <textarea id="login-data" rows="8" autocomplete="off" spellcheck="false" required placeholder="Dán dữ liệu đăng nhập UGPhone"></textarea>
-      <label class="confirmation"><input id="confirm" type="checkbox" required><span>Thay phiên UGPhone đang đăng nhập trên trình duyệt này</span></label>
-      <button id="login" type="submit"><span aria-hidden="true">↗</span> Đăng nhập UGPhone</button>
+      <textarea id="login-data" rows="7" autocomplete="off" spellcheck="false" placeholder="Dán mã đã sao chép trên website"></textarea>
+      <div class="row">
+        <button id="paste" class="ghost" type="button">Dán mã</button>
+        <button id="login" type="submit">Đăng nhập</button>
+      </div>
     </form>
     <p id="status" role="status" aria-live="polite"></p>
+    <p class="tip">Mẹo: khi mở ugphone.com sẽ có nút tròn ở góc phải dưới, bấm vào để dán mã ngay trên trang.</p>
   </main>
-  <footer><span class="dot" aria-hidden="true"></span>Không lưu mã đăng nhập</footer>
-  <script type="module" src="popup.js"></script>
+  <footer><span class="dot" aria-hidden="true"></span>Không lưu mã đăng nhập · thay phiên UGPhone hiện tại</footer>
+  <script src="login-core.js"></script>
+  <script src="popup.js"></script>
 </body>
 </html>

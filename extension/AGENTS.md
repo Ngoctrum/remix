@@ -1,0 +1,1 @@
+- `login-core.js` (classic script) is shared by the ugphone.com floating button, popup and service worker; rebuild public/ugphone-login-extension.zip after any change. Why: one parser for every pasted login format.

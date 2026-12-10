@@ -1,5 +1,6 @@
 import { Deno } from "./_shared/deno-env";
 import { createClient } from "@supabase/supabase-js";
+import { sandboxEnabled, sandboxRental } from './_shared/sandbox.ts';
 import { corsHeaders } from "@supabase/supabase-js/cors";
 import { z } from "zod";
 import { getShopSetting } from './_shared/shop-settings.ts';
@@ -93,6 +94,12 @@ export const handle = (async (req: Request): Promise<Response> => {
       const token = await getShopSetting(service, 'XCLOUDPHONE_API_TOKEN');
       const left = token ? await freeHoursLeft(token) : null;
       return json({ hours_left: left === null ? null : Math.floor(Number(left) || 0) });
+    }
+
+    if ((body.action === 'extend' || body.action === 'rent' || body.action === 'rent_hours') && await sandboxEnabled(service, user.id)) {
+      // Staff test mode: no coins, no promo hours and no rental rows are touched.
+      const hours = 'hours' in body && typeof body.hours === 'number' ? body.hours : 1;
+      return json({ sandbox: true, rental: sandboxRental(hours), message: body.action === 'extend' ? `[Thử nghiệm] Đã giả lập gia hạn ${hours} giờ, không trừ coin.` : '[Thử nghiệm] Đã giả lập thuê máy, không trừ coin và không thuê máy thật.' });
     }
 
     if (body.action === 'extend') {

@@ -37,3 +37,8 @@
 - [x] Fix and regression-test preference writes found not executing during the signed-in UGPhone test.
 - [x] Deduplicate the cancellation notice and give every content page its own title/description found missing during checks.
 - [x] Keep queued confirmation/input boxes above their overlay; verify the two-step admin top-up edit.
+- [x] Staff test mode for top-up, shop purchase, UGPhone activation and XCloud rent/extend (no provider calls, no coin changes); verified in browser.
+- [x] Automated tests: saved choices, queued dialogs, activation progress, test mode, extension code reading; database check for duplicate credit, edit, cancel and revoke.
+- [x] UGPhone activation runs all steps automatically and picks Singapore; copy login button after the device is ready.
+- [x] Extension v2: floating button on ugphone.com, redesigned popup, icons, accepts every copied format; verified on ugphone.com.
+- [ ] Simulated XCloud extend needs an existing rental to show its button (test accounts have none).

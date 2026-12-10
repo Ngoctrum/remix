@@ -1,6 +1,7 @@
 import { invokeApi } from '@/lib/api';
 import { useEffect, useRef, useState } from 'react';
 import UserLayout from '@/components/UserLayout';
+import { SandboxNotice } from '@/components/SandboxMode';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -27,6 +28,13 @@ const call = async (body: Record<string, unknown>) => {
   return data as any;
 };
 const pickData = (r: any) => r?.data ?? r;
+const readLogin = (d: any): string | null => {
+  const ls = d?.local_storage ?? d?.data?.local_storage ?? d?.result?.local_storage;
+  if (!ls) return null;
+  return typeof ls === 'string' ? ls : JSON.stringify(ls, null, 2);
+};
+const AUTO_SERVER = 'Singapore';
+const IN_PROGRESS = ['submitted', 'waiting', 'running', 'processing'];
 const errMsg = (r: any) => r?.error?.message ?? (typeof r?.error === 'string' ? r.error : null);
 
 export default function UgphoneActivate() {
@@ -73,32 +81,73 @@ export default function UgphoneActivate() {
   };
 
   const finish = (d: any) => {
-    const ls = d?.local_storage ?? d?.data?.local_storage ?? d?.result?.local_storage;
-    if (!ls) return false;
-    setStorage(typeof ls === 'string' ? ls : JSON.stringify(ls, null, 2));
+    const login = readLogin(d);
+    if (!login) return false;
+    setStorage(login);
     setStep('✅ Kích hoạt xong! Chọn server rồi bấm "Lấy máy".');
     return true;
   };
 
-  const activate = async () => {
-    if (!code.trim()) { toast.error('Vui lòng nhập code'); return; }
-    setBusy(true); setStorage(''); setResult(null); setStep('Đang gửi code...');
+  /** Picks Singapore automatically once the code is activated, so the customer does not have to wait and choose. */
+  const autoBuy = async (login: string, value: string) => {
+    setServer(AUTO_SERVER);
+    setStep(`Đang tự lấy máy ở server ${AUTO_SERVER}...`);
     try {
-      let r = await call({ action: 'redeem', code: code.trim() });
-      const e = errMsg(r); if (e) throw new Error(e);
-      let d = pickData(r);
-      for (let i = 0; i < 100 && !finish(d); i++) {
-        if (d?.status === 'failed') throw new Error('Xử lý code thất bại, vui lòng liên hệ hỗ trợ');
-        if (!d?.request_id) { setStep('Code này đã được kích hoạt trước đó, bấm "Tra cứu" để xem kết quả.'); break; }
-        setStep(d?.status === 'waiting' ? `Đang chờ trong hàng đợi${d.queue_position ? ` (vị trí ${d.queue_position})` : ''}...` : 'Đang xử lý...');
-        await sleep(4000);
-        r = await call({ action: 'status', code: code.trim(), request_id: d?.request_id });
-        const e2 = errMsg(r); if (e2) throw new Error(e2);
-        d = pickData(r);
+      const r = await call({ action: 'buy', code: value, server: AUTO_SERVER, data: login });
+      const ok = r?.tracking?.device_status === 'ready' && !r?.error;
+      setResult({ ok, msg: ok ? (r?.sandbox ? r.message : `Lấy máy thành công ở server ${AUTO_SERVER}! Bấm "Sao chép mã đăng nhập" bên dưới.`) : (r?.error || r?.message || 'Chưa lấy được máy, vui lòng chọn server khác.') });
+      setStep(ok ? '✅ Hoàn tất! Máy UGPhone đã sẵn sàng.' : `⚠️ Chưa lấy được máy ở ${AUTO_SERVER}, bạn chọn server khác bên dưới rồi bấm "Lấy máy".`);
+    } catch (e) {
+      setResult({ ok: false, msg: (e as Error).message });
+      setStep(`⚠️ Chưa lấy được máy ở ${AUTO_SERVER}, bạn chọn server khác bên dưới rồi bấm "Lấy máy".`);
+    }
+  };
+
+  /** Runs every step by itself: checks whether the code was already sent, follows its progress, then gets the device. */
+  const activate = async () => {
+    const value = code.trim();
+    if (!value) { toast.error('Vui lòng nhập code'); return; }
+    setBusy(true); setStorage(''); setResult(null); setServer('');
+    try {
+      setStep('Đang kiểm tra mã đã được gửi đi chưa...');
+      let d: any = null;
+      let deviceReady = false;
+      try {
+        const found = await call({ action: 'lookup', code: value });
+        if (!errMsg(found)) { d = pickData(found); deviceReady = found?.tracking?.device_status === 'ready'; }
+      } catch (e) {
+        if (/không hợp lệ|không thuộc|tạm khóa/i.test((e as Error).message)) throw e;
       }
-      if (d?.request_id && !finish(d)) setStep('Xử lý lâu hơn dự kiến, bấm "Kích hoạt" lại sau ít phút để xem kết quả.');
+      let login = readLogin(d);
+      if (!login && d?.request_id && IN_PROGRESS.includes(d?.status)) {
+        setStep('Mã đã được gửi trước đó, đang theo dõi tiến trình...');
+      } else if (!login) {
+        setStep('Đang gửi mã kích hoạt...');
+        const r = await call({ action: 'redeem', code: value });
+        const e = errMsg(r); if (e) throw new Error(e);
+        d = pickData(r);
+        login = readLogin(d);
+      }
+      for (let i = 0; i < 100 && !login; i++) {
+        if (d?.status === 'failed') throw new Error('Xử lý code thất bại, vui lòng liên hệ hỗ trợ');
+        if (!d?.request_id) throw new Error('Chưa nhận được mã yêu cầu, bấm "Kích hoạt" lại sau ít phút.');
+        setStep(d?.status === 'waiting' ? `⏳ Đang chờ trong hàng đợi${d.queue_position ? ` (vị trí ${d.queue_position})` : ''}...` : '⚙️ Đang kích hoạt...');
+        await sleep(4000);
+        const r = await call({ action: 'status', code: value, request_id: d.request_id });
+        const e = errMsg(r); if (e) throw new Error(e);
+        d = pickData(r);
+        login = readLogin(d);
+      }
+      if (!login) { setStep('Xử lý lâu hơn dự kiến, bấm "Kích hoạt" lại sau ít phút để xem tiến trình.'); return; }
+      setStorage(login);
+      if (deviceReady) {
+        setResult({ ok: true, msg: 'Mã này đã lấy máy trước đó. Bấm "Sao chép mã đăng nhập" bên dưới.' });
+        setStep('✅ Mã này đã hoàn tất.');
+        return;
+      }
+      await autoBuy(login, value);
     } catch (e) { setStep(''); toast.error((e as Error).message); }
-    setBusy(false);
+    finally { setBusy(false); }
   };
 
   const lookup = async () => {
@@ -149,6 +198,7 @@ export default function UgphoneActivate() {
   return (
     <UserLayout>
       <div className="max-w-2xl mx-auto space-y-6">
+        <SandboxNotice />
         <h1 className="font-heading text-3xl sm:text-4xl text-gradient-sakura tracking-wider text-center">KÍCH HOẠT UGPHONE</h1>
 
         <div role="tablist" aria-label="UGPhone" className="grid grid-cols-2 gap-2">
@@ -165,7 +215,7 @@ export default function UgphoneActivate() {
           <div className="flex flex-col sm:flex-row gap-2">
             <Input aria-label="Mã MR" value={code} onChange={e => setCode(e.target.value)} placeholder="MR-123-456" maxLength={128} disabled={busy} className="bg-muted/50 font-semibold" />
             {view === 'activate' ? <Button onClick={activate} disabled={busy} className="bg-gradient-sakura text-primary-foreground">
-              {busy && !storage ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Kích hoạt'}
+              {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Kích hoạt'}
             </Button> : <Button onClick={lookup} disabled={busy} variant="outline">{busy ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Tra cứu kết quả'}</Button>}
           </div>
           {step && <p className="text-sm font-anime text-sakura">{step}</p>}
@@ -189,8 +239,9 @@ export default function UgphoneActivate() {
 
         {storage && (view === 'activate' || view === 'lookup') && (
           <section className="py-6 space-y-4">
-            <h2 className="font-heading tracking-wider">BƯỚC 2: CHỌN SERVER & LẤY MÁY</h2>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            <h2 className="font-heading tracking-wider">MÁY UGPHONE</h2>
+            {result?.ok !== true && <p className="text-xs text-muted-foreground">Website tự chọn Singapore. Nếu chưa được, chọn server khác rồi bấm "Lấy máy".</p>}
+            {result?.ok !== true && <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
               {SERVERS.map(s => (
                 <Button key={s.name} variant="outline" disabled={busy} onClick={() => setServer(s.name)}
                   className={`h-auto flex-col items-start p-4 text-left border transition-all ${server === s.name ? 'glass-sakura glow-border-sakura border-primary' : 'border-border/50 hover:bg-muted/50'}`}>
@@ -198,18 +249,19 @@ export default function UgphoneActivate() {
                   <div className="text-sm font-medium mt-1">{s.name}</div>
                 </Button>
               ))}
-            </div>
+            </div>}
             <details>
               <summary className="text-xs text-muted-foreground cursor-pointer">Xem dữ liệu tài khoản</summary>
               <Textarea readOnly value={storage} rows={6} className="mt-2 text-xs font-mono bg-muted/50" />
             </details>
-            <Button onClick={buy} disabled={busy || !server || result?.ok === true} className="w-full bg-gradient-sakura text-primary-foreground rounded-xl">
+            {result?.ok !== true && <Button onClick={buy} disabled={busy || !server} className="w-full bg-gradient-sakura text-primary-foreground rounded-xl">
               {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : server ? `Lấy máy ở ${server}` : 'Chọn server trước'}
-            </Button>
+            </Button>}
             {result && <p className={`text-sm font-anime ${result.ok ? 'text-sakura' : 'text-destructive'}`}>{result.ok ? '🎉 ' : '❌ '}{result.msg}</p>}
             {result?.ok && <div className="space-y-2">
               <h3 className="font-heading">DỮ LIỆU ĐĂNG NHẬP UGPHONE</h3>
-              <Button variant="outline" onClick={copyLogin} className="w-full"><Copy className="w-4 h-4 mr-2" />Sao chép mã đăng nhập</Button>
+              <Button onClick={copyLogin} className="w-full bg-gradient-sakura text-primary-foreground"><Copy className="w-4 h-4 mr-2" />Sao chép mã đăng nhập</Button>
+              <p className="text-xs text-muted-foreground">Mở ugphone.com, bấm nút tròn của tiện ích ở góc màn hình, dán mã rồi bấm Đăng nhập.</p>
               <Textarea readOnly aria-label="Dữ liệu đăng nhập UGPhone" value={storage} rows={6} className="text-xs font-mono bg-muted/50" />
             </div>}
           </section>

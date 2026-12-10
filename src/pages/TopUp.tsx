@@ -2,6 +2,8 @@ import { useQuery } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from '@/lib/router-compat';
 import UserLayout from '@/components/UserLayout';
+import { confirmDialog } from '@/components/AppDialogs';
+import { SandboxNotice } from '@/components/SandboxMode';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
@@ -81,12 +83,19 @@ export default function TopUp() {
   const create = async () => {
     setCreating(true);
     try {
-      const result = await invokeFn<{ topup: Topup; checkoutUrl: string }>('topup', {
+      const result = await invokeFn<{ topup: Topup; checkoutUrl: string; sandbox?: boolean; coins?: number }>('topup', {
         action: 'create',
         amount,
         returnUrl: `${window.location.origin}/topup`,
         cancelUrl: `${window.location.origin}/topup?cancelled=1`,
       });
+      if (result.sandbox) {
+        setCreating(false);
+        const paid = await confirmDialog({ title: 'Giả lập thanh toán', description: `Đơn thử ${vnd(amount)} → ${result.coins ?? 0} coin. Chọn kết quả để xem website báo thế nào. Không có tiền hay coin thật thay đổi.`, confirmText: 'Thanh toán thành công', cancelText: 'Thanh toán thất bại' });
+        if (paid) toast.success(`[Thử nghiệm] Nạp thành công: +${result.coins ?? 0} coin`, { description: 'Chỉ là giả lập, ví của bạn không đổi.' });
+        else toast.error('[Thử nghiệm] Thanh toán thất bại', { description: 'Chỉ là giả lập, không có đơn nào được tạo.' });
+        return;
+      }
       setActive(result.topup);
       window.__lovableEvents?.track?.('project.payos_payment_started', { amount_vnd: amount });
       window.location.assign(result.checkoutUrl);
@@ -100,6 +109,7 @@ export default function TopUp() {
   return (
     <UserLayout>
       <div className="max-w-2xl mx-auto space-y-6">
+        <SandboxNotice />
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-linear-to-r from-purple-500 to-sakura flex items-center justify-center"><Wallet className="w-5 h-5 text-white" /></div>
           <div>

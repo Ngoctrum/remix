@@ -4,6 +4,7 @@ import { useParams, useNavigate } from '@/lib/router-compat';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import UserLayout from '@/components/UserLayout';
+import { SandboxNotice, useSandboxMode } from '@/components/SandboxMode';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
@@ -116,6 +117,7 @@ export default function ShopProductDetail() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { user, profile, refreshProfile } = useAuth();
+  const sandbox = useSandboxMode();
   const [product, setProduct] = useState<Product | null>(null);
   const [reviews, setReviews] = useState<Review[]>([]);
   const [loading, setLoading] = useState(true);
@@ -188,7 +190,9 @@ export default function ShopProductDetail() {
         if (sold) result = { success: true, quantity: sold, message: sold === quantity ? `Mua thành công ${sold} sản phẩm!` : `Đã mua ${sold}/${quantity} sản phẩm, phần còn lại chưa bị trừ coin.` };
       }
       toast.dismiss(pending);
-      if (result?.success) {
+      if (result?.sandbox) {
+        toast.info('Chế độ thử nghiệm', { description: result.message });
+      } else if (result?.success) {
         fireConfetti();
         toast.success(result.message, {
           description: 'Mã đã nằm trong Đơn hàng của bạn. Đang chuyển tới Đơn hàng...',
@@ -241,7 +245,7 @@ export default function ShopProductDetail() {
   const stockLeft = product.stock_count ?? 0;
   const maxQty = Math.max(1, Math.min(50, stockLeft));
   const finalPrice = unitPrice + effectivePrice * (quantity - 1);
-  const canBuy = (profile?.coins ?? 0) >= finalPrice;
+  const canBuy = sandbox || (profile?.coins ?? 0) >= finalPrice;
   const applyCoupon = async () => {
     if (!couponCode.trim()) return;
     if (!user) { toast.error('Bạn cần đăng nhập để dùng mã'); return; }
@@ -264,6 +268,7 @@ export default function ShopProductDetail() {
   return (
     <UserLayout>
       <div className="space-y-6 pb-6">
+        <SandboxNotice />
         {/* Back button */}
         <button onClick={() => navigate('/shop')} className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors font-anime">
           <ArrowLeft className="w-4 h-4" /> Quay lại shop

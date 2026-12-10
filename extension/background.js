@@ -1,4 +1,5 @@
-import { LOGIN_URL, UGPHONE_ORIGIN, parseLoginData, applyLoginData } from './session.js';
+importScripts('login-core.js');
+const { ORIGINS, LOGIN_URL, parseLoginData } = self.UGLogin;
 
 let running = false;
 
@@ -19,25 +20,42 @@ function waitUntilComplete(tabId) {
   });
 }
 
+// Self-contained: Chrome copies this function into the UGPhone page.
+function applyInPage(data) {
+  if (!['https://www.ugphone.com', 'https://ugphone.com'].includes(location.origin)) throw new Error('Chỉ đăng nhập trên trang UGPhone chính thức.');
+  const previous = Object.entries(localStorage);
+  try {
+    localStorage.clear();
+    for (const [key, value] of Object.entries(data)) localStorage.setItem(key, value);
+  } catch {
+    localStorage.clear();
+    for (const [key, value] of previous) localStorage.setItem(key, value);
+    throw new Error('Không thể ghi dữ liệu đăng nhập.');
+  }
+  setTimeout(() => { location.href = location.origin + '/toc-portal/#/'; location.reload(); }, 50);
+  return true;
+}
+
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-  if (sender.id !== chrome.runtime.id || sender.url !== chrome.runtime.getURL('popup.html') || message?.type !== 'UGPHONE_LOGIN') return false;
-  if (running) { sendResponse({ ok: false, error: 'Một phiên đăng nhập đang được xử lý.' }); return false; }
+  if (sender.id !== chrome.runtime.id || message?.type !== 'UGPHONE_LOGIN') return false;
+  if (running) { sendResponse({ ok: false, error: 'Đang đăng nhập, vui lòng chờ.' }); return false; }
   running = true;
   (async () => {
-    const data = parseLoginData(JSON.stringify(message.data));
-    const tabs = await chrome.tabs.query({ url: `${UGPHONE_ORIGIN}/*` });
+    const data = parseLoginData(String(message.text ?? ''));
+    const tabs = await chrome.tabs.query({ url: ORIGINS.map(origin => `${origin}/*`) });
     const existing = tabs.find(tab => tab.active) ?? tabs[0];
-    const tab = existing?.id !== undefined
-      ? await chrome.tabs.update(existing.id, { url: LOGIN_URL, active: true })
-      : await chrome.tabs.create({ url: LOGIN_URL, active: true });
+    let tab = existing;
+    if (!tab?.id) {
+      tab = await chrome.tabs.create({ url: LOGIN_URL, active: true });
+    } else {
+      await chrome.tabs.update(tab.id, { active: true });
+    }
     if (tab.id === undefined) throw new Error('Không thể mở tab UGPhone.');
     await chrome.windows.update(tab.windowId, { focused: true });
     await waitUntilComplete(tab.id);
-    const current = await chrome.tabs.get(tab.id);
-    if (!current.url || new URL(current.url).origin !== UGPHONE_ORIGIN) throw new Error('Tab đã chuyển khỏi UGPhone.');
-    const results = await chrome.scripting.executeScript({ target: { tabId: tab.id }, world: 'MAIN', func: applyLoginData, args: [data] });
+    const results = await chrome.scripting.executeScript({ target: { tabId: tab.id }, world: 'MAIN', func: applyInPage, args: [data] });
     if (!results.some(result => result.result === true)) throw new Error('UGPhone chưa nhận được dữ liệu đăng nhập.');
     sendResponse({ ok: true });
-  })().catch(error => sendResponse({ ok: false, error: error.message || 'Không thể mở phiên đăng nhập UGPhone.' })).finally(() => { running = false; });
+  })().catch(error => sendResponse({ ok: false, error: error.message || 'Không thể đăng nhập UGPhone.' })).finally(() => { running = false; });
   return true;
 });

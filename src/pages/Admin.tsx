@@ -24,6 +24,7 @@ import ShopAdmin from './AdminShop';
 import AdminApiShop from './AdminApiShop';
 import AdminSupport from './AdminSupport';
 import AdminFraud from './AdminFraud';
+import { SandboxToggle } from '@/components/SandboxMode';
 
 /* ─────────── ADMIN WELCOME ─────────── */
 function AdminWelcome() {
@@ -1539,6 +1540,7 @@ function AdminPageWrapper({ children, title }: { children: React.ReactNode; titl
   return (
     <>
       <AdminWelcome />
+      <SandboxToggle />
       {title && (
         <h2 className="font-heading text-2xl tracking-wider text-gradient-sakura mb-4">{title}</h2>
       )}

@@ -3,6 +3,7 @@ import { confirmDialog } from '@/components/AppDialogs';
 import { useState } from 'react';
 import { Link } from '@/lib/router-compat';
 import UserLayout from '@/components/UserLayout';
+import { SandboxNotice, useSandboxMode } from '@/components/SandboxMode';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
@@ -13,6 +14,9 @@ import { invokeFn, RENTAL_STATUS, timeLeft } from '@/lib/xcloud';
 
 export default function XCloudRent() {
   const { user, profile, refreshProfile } = useAuth();
+  // Test mode spends no coins, so the balance never blocks a simulated rental.
+  const sandbox = useSandboxMode();
+  const wallet = sandbox ? Number.MAX_SAFE_INTEGER : (profile?.coins ?? 0);
   const qc = useQueryClient();
   const [renting, setRenting] = useState<string | null>(null);
   const [retrying, setRetrying] = useState<string | null>(null);
@@ -49,7 +53,8 @@ export default function XCloudRent() {
     setRenting('hours');
     try {
       const r = await invokeFn('xcloud', { action: 'rent_hours', hours });
-      toast.success(r?.rental?.status === 'ready' ? 'Thuê máy thành công! Link điều khiển đã sẵn sàng.' : 'Đã thuê máy, link điều khiển sẽ có trong ít phút.');
+      if (r?.sandbox) toast.info('Chế độ thử nghiệm', { description: r.message });
+      else toast.success(r?.rental?.status === 'ready' ? 'Thuê máy thành công! Link điều khiển đã sẵn sàng.' : 'Đã thuê máy, link điều khiển sẽ có trong ít phút.');
     } catch (e) { toast.error((e as Error).message); }
     finally { setRenting(null); after(); }
   };
@@ -59,8 +64,9 @@ export default function XCloudRent() {
     if (!(await confirmDialog({ title: `Gia hạn thêm ${h} giờ?`, description: `Sẽ trừ ${h * perHour} coin từ ví của bạn.`, confirmText: 'Gia hạn' }))) return;
     setExtending(r.id);
     try {
-      await invokeFn('xcloud', { action: 'extend', rental_id: r.id, hours: h });
-      toast.success(`Đã gia hạn thêm ${h} giờ`);
+      const res = await invokeFn('xcloud', { action: 'extend', rental_id: r.id, hours: h });
+      if (res?.sandbox) toast.info('Chế độ thử nghiệm', { description: res.message });
+      else toast.success(`Đã gia hạn thêm ${h} giờ`);
     } catch (e) { toast.error((e as Error).message); }
     finally { setExtending(null); after(); }
   };
@@ -89,7 +95,8 @@ export default function XCloudRent() {
     setRenting(plan.id);
     try {
       const r = await invokeFn('xcloud', { action: 'rent', plan_id: plan.id });
-      toast.success(r?.rental?.status === 'ready' ? 'Thuê máy thành công! Link điều khiển đã sẵn sàng.' : 'Đã thuê máy, link điều khiển sẽ có trong ít phút.');
+      if (r?.sandbox) toast.info('Chế độ thử nghiệm', { description: r.message });
+      else toast.success(r?.rental?.status === 'ready' ? 'Thuê máy thành công! Link điều khiển đã sẵn sàng.' : 'Đã thuê máy, link điều khiển sẽ có trong ít phút.');
     } catch (e) { toast.error((e as Error).message); }
     finally {
       setRenting(null);
@@ -115,6 +122,7 @@ export default function XCloudRent() {
   return (
     <UserLayout>
       <div className="space-y-6 max-w-4xl mx-auto">
+        <SandboxNotice />
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-linear-to-r from-sky-500 to-sakura flex items-center justify-center">
             <Cloud className="w-5 h-5 text-white" />
@@ -139,8 +147,8 @@ export default function XCloudRent() {
                   <Input type="number" min={1} max={maxHours} value={hours} onChange={(e) => setHours(Math.max(1, Math.floor(Number(e.target.value) || 1)))} />
                 </label>
                 <div className="text-sm flex items-center gap-1 text-yellow-400"><Coins className="w-4 h-4" />Tổng: {hours * perHour} coin</div>
-                <Button className="sm:ml-auto" disabled={!!renting || hours > maxHours || (!!profile && profile.coins < hours * perHour)} onClick={rentHours}>
-                  {renting === 'hours' ? <><Loader2 className="w-4 h-4 animate-spin mr-2" />Đang thuê máy…</> : hours > maxHours ? `Tối đa ${maxHours} giờ` : profile && profile.coins < hours * perHour ? 'Không đủ coin' : 'Thuê ngay'}
+                <Button className="sm:ml-auto" disabled={!!renting || hours > maxHours || (!!profile && wallet < hours * perHour)} onClick={rentHours}>
+                  {renting === 'hours' ? <><Loader2 className="w-4 h-4 animate-spin mr-2" />Đang thuê máy…</> : hours > maxHours ? `Tối đa ${maxHours} giờ` : profile && wallet < hours * perHour ? 'Không đủ coin' : 'Thuê ngay'}
                 </Button>
               </div>
             </>
@@ -169,8 +177,8 @@ export default function XCloudRent() {
                     <span className="flex items-center gap-1"><Clock className="w-4 h-4" />{p.rental_hours} giờ</span>
                     <span className="flex items-center gap-1 text-yellow-400"><Coins className="w-4 h-4" />{p.price_coins} coin</span>
                   </div>
-                  <Button className="w-full" disabled={!!renting || (!!profile && profile.coins < p.price_coins)} onClick={() => rent(p)}>
-                    {renting === p.id ? <><Loader2 className="w-4 h-4 animate-spin mr-2" />Đang thuê máy…</> : profile && profile.coins < p.price_coins ? 'Không đủ coin' : 'Thuê ngay'}
+                  <Button className="w-full" disabled={!!renting || (!!profile && wallet < p.price_coins)} onClick={() => rent(p)}>
+                    {renting === p.id ? <><Loader2 className="w-4 h-4 animate-spin mr-2" />Đang thuê máy…</> : profile && wallet < p.price_coins ? 'Không đủ coin' : 'Thuê ngay'}
                   </Button>
                 </div>
               ))}
@@ -211,7 +219,7 @@ export default function XCloudRent() {
                     <Input aria-label="Số giờ gia hạn" type="number" min={1} max={maxHours} className="w-24 h-9" value={extendHours[r.id] ?? 1}
                       onChange={(e) => setExtendHours({ ...extendHours, [r.id]: Math.max(1, Math.floor(Number(e.target.value) || 1)) })} />
                     <span className="text-xs text-yellow-400">{(extendHours[r.id] ?? 1) * perHour} coin</span>
-                    <Button size="sm" variant="outline" disabled={extending === r.id || (extendHours[r.id] ?? 1) > maxHours || (!!profile && profile.coins < (extendHours[r.id] ?? 1) * perHour)} onClick={() => extend(r)}>
+                    <Button size="sm" variant="outline" disabled={extending === r.id || (extendHours[r.id] ?? 1) > maxHours || (!!profile && wallet < (extendHours[r.id] ?? 1) * perHour)} onClick={() => extend(r)}>
                       {extending === r.id ? <Loader2 className="w-3 h-3 animate-spin" /> : <><Clock className="w-3 h-3 mr-1" />Gia hạn</>}
                     </Button>
                   </div>

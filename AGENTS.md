@@ -9,12 +9,12 @@
 - Keep AI activation support denials in a service-only access-state table; reloads and repeated submissions must not replay a blocked provider call.
 - Validate ShopCloudPhone responses through the shared parser and diagnose connectivity with an admin-only catalog read; this avoids purchases during checks and keeps provider error contents private.
 - Admin order Request IDs are read through a server-verified admin action that selects only order links and request IDs; the private supplier mapping retains its service-only grants.
-- Keep the UGPhone paste-to-login extension in extension/ with a packaged ZIP in public/; use a service worker for tab navigation and injection so closing the popup does not interrupt login, with no persisted session data or new API endpoints.
+- UGPhone login extension lives in extension/ (rules there), ZIP in public/; no stored session data or new endpoints.
 - Supplier credentials are managed in Admin → API Shop and stored in a service-only settings table; edge functions read them via `_shared/shop-settings.ts` (saved value first, same-named secret as fallback) and never return stored values.
-- XCloudPhone rentals reserve coins in a database function, rent with promotional free hours through the renter API token, and create the customer control link through a web-session login (share links reject API tokens); failures refund automatically and admins can paste a link or refund.
+- XCloud rentals reserve coins in SQL, rent with promo hours via the API token, and create share links through a web-session login (API tokens are rejected); failures auto-refund.
 - XCloudPhone hourly rent/extend checks remaining promo hours before charging, charges via `xcloud_reserve_hours`/`xcloud_charge_extend`, and refunds via service-only `xcloud_refund_extend` when the provider fails; auto-renew is never set.
 - Customers control XCloud Phone devices inside the site at /xcloud/control/:id (share link embedded in an iframe; the provider allows framing); extend creates the share link when it is missing.
-- Bank top-ups use PayOS hosted payment links created by the authenticated `topup` function with server-held Client ID, API Key, and Checksum Key; public `payos-webhook` verifies the HMAC signature and credits through service-only `payos_credit`, deduped by PayOS order code so each order credits once. Real payments still credit cancelled orders; refunded orders never re-credit. The legacy SePay endpoint remains only for previously created pending top-ups.
+- PayOS top-ups: authenticated `topup` creates links with server-held keys; `payos-webhook` verifies HMAC and credits via service-only `payos_credit`, once per order code (cancelled still credit, refunded never). SePay endpoint stays only for old pending top-ups.
 - Support tickets, top-up rechecks, payment reviews and code locks are written only by the `support` edge function (staff actions gated by `is_staff`, logged to `admin_action_log`); clients only read their own rows so status and credits can't be forged.
 - Locked UGPhone codes and XCloud rentals are refused inside the `ugphone` and `xcloud` functions (HTTP 423) and by the stock sale trigger, so every path honours a lock.
 - Staff AI ticket suggestions stream from the staff-only `support-ai` edge function via `@lovable.dev/ai-gateway` streamResponse; staff review before sending, nothing is auto-sent.
@@ -29,3 +29,6 @@
 - Notices: styled sonner Toaster; confirm/input boxes via confirmDialog/promptDialog (src/components/AppDialogs.tsx). Why: no browser pop-ups.
 - Customer supplier stock = min(stock, balance ÷ price) in external_stock (sync + parent-site `stock`). Why: never oversell.
 - Leaf routes supply their own metadata through pageHead. Why: shared root metadata must not hide each page's identity.
+- Staff test mode = `sandbox_mode` preference + `is_staff` (`_shared/sandbox.ts`); simulated actions call no provider and write no coins/orders/rentals. Why: test paid flows at no cost.
+- UGPhone activation: lookup, follow or submit, then auto-buy Singapore. Why: customers should not wait or pick.
+- Top-up crediting rules: run tests/db/topup-credit.sql as one query (passes on DB_TESTS_PASSED, rolls back). Why: sandbox role cannot execute those SQL functions.

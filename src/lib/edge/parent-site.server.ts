@@ -1,5 +1,6 @@
 import { Deno } from "./_shared/deno-env";
 import { createClient } from "@supabase/supabase-js";
+import { sandboxEnabled } from './_shared/sandbox.ts';
 import { parseShopCloudPhoneResponse } from "./_shared/shopcloudphone-response.ts";
 import { getShopSetting } from "./_shared/shop-settings.ts";
 
@@ -104,6 +105,10 @@ export const handle = (async (req: Request): Promise<Response> => {
       if (!(quantity >= 1 && quantity <= MAX_QUANTITY)) return json({ success: false, message: `Số lượng phải từ 1 đến ${MAX_QUANTITY}` });
       const { data: prod } = await admin.from("shop_products").select("id,external_id,price_coins,is_active").eq("id", productId).single();
       if (!prod?.external_id || !prod.is_active) return json({ success: false, message: "Sản phẩm không tồn tại" });
+      if (await sandboxEnabled(admin, user.id)) {
+        // Staff test mode: nothing is bought from the supplier and no coins or orders change.
+        return json({ success: true, sandbox: true, quantity, message: `[Thử nghiệm] Đã giả lập mua ${quantity} sản phẩm, không trừ coin và không mua từ nhà cung cấp.` });
+      }
       const { data: prof } = await admin.from("profiles").select("coins").eq("user_id", user.id).single();
       // A coupon discounts the first unit only.
       let first = prod.price_coins;
